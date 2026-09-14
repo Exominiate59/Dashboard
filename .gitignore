@@ -2,6 +2,8 @@
 back/**/__pycache__/
 back/**/*.pyc
 back/.venv/
+.pytest_cache/
+.ruff_cache/
 
 # Env files
 .env
@@ -10,3 +12,9 @@ front/.env
 
 # OS
 .DS_Store
+
+# Editors
+.idea/
+
+# Sujet du projet
+dashboard-project.pdf

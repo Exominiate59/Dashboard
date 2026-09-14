@@ -1,6 +1,6 @@
 services:
   mongo:
-    image: mongo:7
+    image: mongo:8.0
     restart: unless-stopped
     ports:
       - "27017:27017"
@@ -24,6 +24,8 @@ services:
     restart: unless-stopped
     depends_on:
       - backend
+    environment:
+      API_URL: http://backend:8000
     ports:
       - "3000:5173"
     volumes:
