@@ -1,0 +1,12 @@
+# Python
+back/**/__pycache__/
+back/**/*.pyc
+back/.venv/
+
+# Env files
+.env
+back/.env
+front/.env
+
+# OS
+.DS_Store
