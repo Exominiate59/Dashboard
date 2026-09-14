@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 env:
-  EPITECH_REPO: EpitechPGE3-2026/G-WEB-500-LIL-5-1-dashboard-1
+  EPITECH_REPO: git@github.com:EpitechPGE3-2026/G-WEB-500-LIL-5-1-dashboard-1.git
 
 jobs:
   checks:
