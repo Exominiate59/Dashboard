@@ -4,6 +4,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     mongo_uri: str = "mongodb://mongo:27017"
     mongo_db: str = "dashboard"
+    jwt_secret: str
+    jwt_expire_hours: int = 24
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 

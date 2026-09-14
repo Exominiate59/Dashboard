@@ -4,12 +4,23 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes.about import router as about_router
-from app.db.mongo import close_client, get_client
+from app.api.routes.auth import router as auth_router
+from app.api.routes.health import router as health_router
+from app.db.mongo import close_client, get_client, get_database
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await get_client().admin.command("ping")
+
+    users = get_database().users
+    await users.create_index("username", unique=True)
+    await users.create_index(
+        "email",
+        unique=True,
+        partialFilterExpression={"email": {"$type": "string"}},
+    )
+
     yield
     await close_client()
 
@@ -24,3 +35,5 @@ app.add_middleware(
 )
 
 app.include_router(about_router)
+app.include_router(health_router)
+app.include_router(auth_router)

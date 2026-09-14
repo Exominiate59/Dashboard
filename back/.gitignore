@@ -1,0 +1,11 @@
+# Secrets (copier .env.example en .env)
+.env
+
+# Environnement virtuel Python
+.venv/
+
+# Fichiers générés par Python et les outils
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
