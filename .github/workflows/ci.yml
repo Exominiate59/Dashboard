@@ -26,7 +26,7 @@ jobs:
 
       - name: No committed .env / secret files
         run: |
-          if git ls-files | grep -E '(^|/)\.env($|\.)' ; then
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -vE '\.(example|sample|template)$' ; then
             echo ".env file should not be committed"; exit 1
           fi
 
