@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.routes.about import router as about_router
 from app.api.routes.auth import router as auth_router
 from app.api.routes.health import router as health_router
+from app.api.routes.weather import router as weather_router
 from app.db.mongo import close_client, get_client, get_database
 
 
@@ -37,3 +38,4 @@ app.add_middleware(
 app.include_router(about_router)
 app.include_router(health_router)
 app.include_router(auth_router)
+app.include_router(weather_router)
