@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 @dataclass(frozen=True)
 class WidgetParam:
     name: str
-    type: str  # "integer" or "string", per the /about.json contract
+    type: str
 
 
 @dataclass(frozen=True)
