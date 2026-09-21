@@ -74,6 +74,15 @@ npm run dev
 
 Pour protéger une route, ajouter le paramètre `user: CurrentUser` (depuis `app.core.security`).
 
+## Météo
+
+- `GET /api/weather/locations?q=Lille` : recherche des villes et renvoie les propositions.
+- `GET /api/weather/current?city=Lille&location_id=2998324&units=celsius` : récupère la météo de la ville sélectionnée.
+
+Le widget permet de choisir une ville, d'afficher sa météo, puis de rouvrir les paramètres au clic.
+
+Le fonctionnement détaillé est expliqué dans [la documentation météo](docs/meteo.md).
+
 ## Vérifications
 
 ```sh
