@@ -15,3 +15,17 @@ class CurrentWeather(BaseModel):
     unit: str
     weather_code: int
     observed_at: str
+
+
+class ForecastDay(BaseModel):
+    date: str
+    temperature_min: float
+    temperature_max: float
+    weather_code: int
+
+
+class WeatherForecast(BaseModel):
+    city: str
+    country: str | None
+    unit: str
+    days: list[ForecastDay]

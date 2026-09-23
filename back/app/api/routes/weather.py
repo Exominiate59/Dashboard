@@ -2,11 +2,12 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query, status
 
-from app.models.weather import CurrentWeather, WeatherLocation
+from app.models.weather import CurrentWeather, WeatherForecast, WeatherLocation
 from app.services.weather.client import (
     CityNotFoundError,
     WeatherProviderError,
     get_current_weather,
+    get_weather_forecast,
     search_locations,
 )
 
@@ -47,4 +48,23 @@ async def current_weather(
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="Le service météo est temporairement indisponible.",
+        ) from error
+
+
+@router.get("/forecast", response_model=WeatherForecast)
+async def forecast(
+    city: Annotated[str, Query(min_length=2, max_length=100)],
+    units: Literal["celsius", "fahrenheit"] = "celsius",
+    days: Annotated[int, Query(ge=1, le=7)] = 5,
+    location_id: Annotated[int | None, Query(gt=0)] = None,
+) -> WeatherForecast:
+    if len(city.strip()) < 2:
+        raise HTTPException(422, "La ville doit contenir au moins deux caractères.")
+    try:
+        return await get_weather_forecast(city.strip(), units, days, location_id)
+    except CityNotFoundError as error:
+        raise HTTPException(404, "Ville introuvable.") from error
+    except WeatherProviderError as error:
+        raise HTTPException(
+            502, "Les prévisions sont temporairement indisponibles."
         ) from error
