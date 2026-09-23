@@ -121,7 +121,29 @@ curl 'http://localhost:8080/api/weather/current?city=Lille&location_id=2998324&u
 
 Les paramètres sont conservés uniquement dans l'état React : recharger la page remet le widget à zéro. Aucun choix météo n'est encore enregistré dans MongoDB.
 
-La météo se charge lors d'une sélection ou d'une application des paramètres. Il n'y a pas encore de rafraîchissement périodique ni de prévisions sur plusieurs jours.
+La météo se charge lors d'une sélection ou d'une application des paramètres. Il n'y a pas encore de rafraîchissement périodique.
+
+## Prévisions sur plusieurs jours
+
+Le dashboard contient aussi `ForecastWidget.tsx`. Il utilise le composant météo commun avec `mode="forecast"` pour partager les suggestions de villes et les paramètres. Chaque widget conserve son propre état et sa propre ville.
+
+Le frontend appelle `fetchWeatherForecast` dans `front/src/api/weather.ts`. La route `GET /api/weather/forecast` utilise les modèles `ForecastDay` et `WeatherForecast`, puis le client `get_weather_forecast`. La résolution de la ville est partagée avec la météo actuelle dans `resolve_location`.
+
+Exemple :
+
+```text
+/api/weather/forecast?city=Lille&location_id=2998324&units=celsius&days=5
+```
+
+Open-Meteo renvoie une prévision quotidienne avec la température minimale, la température maximale et le code météo. Les dates suivent le fuseau horaire de la ville. Le premier jour est aujourd'hui.
+
+Le widget propose 3, 5 ou 7 jours et les unités Celsius ou Fahrenheit. La route accepte de 1 à 7 jours, avec 5 jours par défaut. Une réponse fournisseur incomplète produit une erreur 502 au lieu d'afficher des journées incorrectes.
+
+Pour tester : sélectionner une ville dans le widget Prévisions, vérifier les cinq lignes, puis cliquer sur la carte et appliquer sept jours en Fahrenheit. Vérifier aussi que le widget de météo actuelle conserve sa propre configuration.
+
+Les widgets utilisent maintenant shadcn/ui : Card pour les cartes, Button pour les actions, Input pour la recherche, NativeSelect pour les paramètres et Badge pour les étiquettes. Les icônes viennent de Lucide React. Les composants sont dans `front/src/components/ui` et restent modifiables dans le projet.
+
+La configuration shadcn se trouve dans `front/components.json`, les couleurs dans `front/src/index.css`. L'alias `@/` pointe vers `front/src`. Après récupération des changements, installer les dépendances avec `npm ci` dans `front`. Si le frontend tourne dans Docker, synchroniser aussi ses dépendances avec `docker compose exec frontend npm ci`, puis `docker compose restart frontend` à la racine du projet.
 
 Les routes météo ne demandent actuellement pas de token. La présence du widget dans le dashboard ne protège pas, à elle seule, les routes du backend.
 
