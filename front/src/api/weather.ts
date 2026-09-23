@@ -7,9 +7,16 @@ export type WeatherLocation = {
   admin1: string | null;
 };
 
-export async function searchLocations(query: string, signal: AbortSignal): Promise<WeatherLocation[]> {
-  const response = await fetch(`/api/weather/locations?${new URLSearchParams({ q: query })}`, { signal });
-  if (!response.ok) throw new Error('La recherche de villes est indisponible. Réessayez.');
+export async function searchLocations(
+  query: string,
+  signal: AbortSignal,
+): Promise<WeatherLocation[]> {
+  const response = await fetch(
+    `/api/weather/locations?${new URLSearchParams({ q: query })}`,
+    { signal },
+  );
+  if (!response.ok)
+    throw new Error('La recherche de villes est indisponible. Réessayez.');
   return response.json();
 }
 
@@ -40,4 +47,34 @@ export async function fetchCurrentWeather(
   }
 
   return (await response.json()) as CurrentWeather;
+}
+
+export type WeatherForecast = {
+  city: string;
+  country: string | null;
+  unit: string;
+  days: {
+    date: string;
+    temperature_min: number;
+    temperature_max: number;
+    weather_code: number;
+  }[];
+};
+
+export async function fetchWeatherForecast(
+  city: string,
+  units: TemperatureUnit,
+  days: number,
+  locationId: number,
+): Promise<WeatherForecast> {
+  const query = new URLSearchParams({
+    city,
+    units,
+    days: String(days),
+    location_id: String(locationId),
+  });
+  const response = await fetch(`/api/weather/forecast?${query}`);
+  if (response.status === 404) throw new Error('Ville introuvable.');
+  if (!response.ok) throw new Error('Les prévisions sont indisponibles pour le moment.');
+  return response.json();
 }
