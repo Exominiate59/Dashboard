@@ -17,6 +17,7 @@ SERVICE = ServiceDefinition(
             params=[
                 WidgetParam(name="city", type="string"),
                 WidgetParam(name="days", type="integer"),
+                WidgetParam(name="units", type="string"),
             ],
         ),
     ],
