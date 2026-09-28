@@ -6,6 +6,7 @@ class Settings(BaseSettings):
     mongo_db: str = "dashboard"
     jwt_secret: str
     jwt_expire_hours: int = 24
+    riot_api_key: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
