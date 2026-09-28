@@ -65,14 +65,10 @@ export async function fetchWeatherForecast(
   city: string,
   units: TemperatureUnit,
   days: number,
-  locationId: number,
+  locationId?: number,
 ): Promise<WeatherForecast> {
-  const query = new URLSearchParams({
-    city,
-    units,
-    days: String(days),
-    location_id: String(locationId),
-  });
+  const query = new URLSearchParams({ city, units, days: String(days) });
+  if (locationId !== undefined) query.set('location_id', String(locationId));
   const response = await fetch(`/api/weather/forecast?${query}`);
   if (response.status === 404) throw new Error('Ville introuvable.');
   if (!response.ok) throw new Error('Les prévisions sont indisponibles pour le moment.');

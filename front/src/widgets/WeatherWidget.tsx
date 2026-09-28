@@ -21,6 +21,8 @@ import {
   type TemperatureUnit,
   type WeatherLocation,
 } from '../api/weather';
+import { useTimer } from '../lib/timer';
+import type { WidgetInstanceProps } from './types';
 
 function describeWeather(code: number) {
   if (code === 0) return 'Ciel dégagé';
@@ -37,18 +39,24 @@ function describeWeather(code: number) {
 
 export default function WeatherWidget({
   mode = 'current',
+  instanceId,
+  initialConfig,
+  refreshRate,
+  onSave,
 }: {
   mode?: 'current' | 'forecast';
-}) {
+} & WidgetInstanceProps) {
   const titleId = useId();
   const helpId = useId();
   const [forecast, setForecast] = useState<WeatherForecast | null>(null);
-  const [days, setDays] = useState(5);
+  const [days, setDays] = useState(Number(initialConfig.days) || 5);
   const isForecast = mode === 'forecast';
   const [weather, setWeather] = useState<CurrentWeather | null>(null);
   const [location, setLocation] = useState<WeatherLocation | null>(null);
-  const [units, setUnits] = useState<TemperatureUnit>('celsius');
-  const [editing, setEditing] = useState(true);
+  const [units, setUnits] = useState<TemperatureUnit>(
+    (initialConfig.units as TemperatureUnit) || 'celsius',
+  );
+  const [editing, setEditing] = useState(!initialConfig.city);
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState<WeatherLocation[]>([]);
   const [searching, setSearching] = useState(false);
@@ -63,6 +71,44 @@ export default function WeatherWidget({
     if (editing && location) inputRef.current?.focus();
     else widgetRef.current?.focus();
   }, [editing, location]);
+
+  async function loadFromConfig(city: string, unit: TemperatureUnit, dayCount: number) {
+    setError('');
+    setIsLoading(true);
+    try {
+      if (isForecast) {
+        setForecast(await fetchWeatherForecast(city, unit, dayCount));
+      } else {
+        setWeather(await fetchCurrentWeather(city, unit));
+      }
+      setLocation({ id: 0, name: city, country: null, admin1: null });
+      setEditing(false);
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'Impossible de charger la météo.',
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (initialConfig.city) {
+      void loadFromConfig(
+        initialConfig.city,
+        (initialConfig.units as TemperatureUnit) || 'celsius',
+        Number(initialConfig.days) || 5,
+      );
+    }
+    // Only ever restore once, from the instance's saved config.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useTimer(instanceId, refreshRate, () => {
+    if (location) void loadFromConfig(location.name, units, days);
+  });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -110,6 +156,11 @@ export default function WeatherWidget({
       setQuery('');
       setSuggestions([]);
       setSearched(false);
+      onSave(
+        isForecast
+          ? { city: selected.name, units, days: String(days) }
+          : { city: selected.name, units },
+      );
     } catch (requestError) {
       setError(
         requestError instanceof Error
