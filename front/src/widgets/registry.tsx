@@ -1,0 +1,108 @@
+import {
+  CalendarDays,
+  CloudSun,
+  Gamepad2,
+  Star,
+  Swords,
+  Trophy,
+  type LucideIcon,
+} from 'lucide-react';
+import type { ComponentType } from 'react';
+
+import RiotWidget from './RiotWidget';
+import WeatherWidget from './WeatherWidget';
+import type { WidgetInstanceProps } from './types';
+
+export type WidgetTypeMeta = {
+  key: string;
+  label: string;
+  icon: LucideIcon;
+  component: ComponentType<WidgetInstanceProps>;
+};
+
+export type ServiceMeta = {
+  id: string;
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  widgetTypes: WidgetTypeMeta[];
+};
+
+export const SERVICES: ServiceMeta[] = [
+  {
+    id: 'weather',
+    icon: CloudSun,
+    title: 'Météo',
+    description: 'Température et prévisions pour la ville de votre choix.',
+    widgetTypes: [
+      {
+        key: 'city_temperature',
+        label: 'Température actuelle',
+        icon: CloudSun,
+        component: (props) => (
+          <WeatherWidget
+            mode="current"
+            {...props}
+          />
+        ),
+      },
+      {
+        key: 'forecast',
+        label: 'Prévisions',
+        icon: CalendarDays,
+        component: (props) => (
+          <WeatherWidget
+            mode="forecast"
+            {...props}
+          />
+        ),
+      },
+    ],
+  },
+  {
+    id: 'riot',
+    icon: Gamepad2,
+    title: 'League of Legends',
+    description: 'Classement, historique de matchs et maîtrise des champions.',
+    widgetTypes: [
+      {
+        key: 'rank',
+        label: 'Classement',
+        icon: Trophy,
+        component: (props) => (
+          <RiotWidget
+            mode="rank"
+            {...props}
+          />
+        ),
+      },
+      {
+        key: 'match_history',
+        label: 'Derniers matchs',
+        icon: Swords,
+        component: (props) => (
+          <RiotWidget
+            mode="matches"
+            {...props}
+          />
+        ),
+      },
+      {
+        key: 'champion_mastery',
+        label: 'Maîtrise des champions',
+        icon: Star,
+        component: (props) => (
+          <RiotWidget
+            mode="mastery"
+            {...props}
+          />
+        ),
+      },
+    ],
+  },
+];
+
+export function findWidgetType(serviceId: string, widgetKey: string): WidgetTypeMeta | null {
+  const service = SERVICES.find((entry) => entry.id === serviceId);
+  return service?.widgetTypes.find((entry) => entry.key === widgetKey) ?? null;
+}
