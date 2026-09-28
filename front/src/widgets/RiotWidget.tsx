@@ -31,6 +31,8 @@ import {
   type MatchSummary,
   type RankEntry,
 } from '../api/riot';
+import { useTimer } from '../lib/timer';
+import type { WidgetInstanceProps } from './types';
 
 const QUEUE_LABELS: Record<string, string> = {
   RANKED_SOLO_5x5: 'Solo/Duo',
@@ -49,15 +51,21 @@ const MODE_META: Record<Mode, { icon: typeof Trophy; title: string; label: strin
   mastery: { icon: Star, title: 'Configurer la maîtrise', label: 'Maîtrise' },
 };
 
-export default function RiotWidget({ mode }: { mode: Mode }) {
+export default function RiotWidget({
+  mode,
+  instanceId,
+  initialConfig,
+  refreshRate,
+  onSave,
+}: { mode: Mode } & WidgetInstanceProps) {
   const titleId = useId();
   const helpId = useId();
   const meta = MODE_META[mode];
 
-  const [riotId, setRiotId] = useState('');
-  const [region, setRegion] = useState<string>(RIOT_REGIONS[0].value);
-  const [count, setCount] = useState(5);
-  const [editing, setEditing] = useState(true);
+  const [riotId, setRiotId] = useState(initialConfig.riot_id ?? '');
+  const [region, setRegion] = useState<string>(initialConfig.region || RIOT_REGIONS[0].value);
+  const [count, setCount] = useState(Number(initialConfig.count) || 5);
+  const [editing, setEditing] = useState(!initialConfig.riot_id);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [rank, setRank] = useState<RankEntry[] | null>(null);
@@ -74,28 +82,56 @@ export default function RiotWidget({ mode }: { mode: Mode }) {
 
   const hasData = rank !== null || matches !== null || mastery !== null;
 
-  async function loadData() {
-    if (isLoading) return;
-    const trimmedId = riotId.trim();
+  async function loadData(
+    targetId: string,
+    targetRegion: string,
+    targetCount: number,
+  ): Promise<boolean> {
+    if (isLoading) return false;
+    const trimmedId = targetId.trim();
     if (!trimmedId.includes('#')) {
       setError('Format attendu : Pseudo#TAG (ex : Faker#KR1).');
-      return;
+      return false;
     }
     setError('');
     setIsLoading(true);
     try {
-      if (mode === 'rank') setRank(await fetchRank(trimmedId, region));
-      if (mode === 'matches') setMatches(await fetchMatchHistory(trimmedId, region, count));
-      if (mode === 'mastery') setMastery(await fetchChampionMastery(trimmedId, region, count));
+      if (mode === 'rank') setRank(await fetchRank(trimmedId, targetRegion));
+      if (mode === 'matches')
+        setMatches(await fetchMatchHistory(trimmedId, targetRegion, targetCount));
+      if (mode === 'mastery')
+        setMastery(await fetchChampionMastery(trimmedId, targetRegion, targetCount));
       setEditing(false);
+      return true;
     } catch (requestError) {
       setError(
         requestError instanceof Error ? requestError.message : 'Une erreur est survenue.',
       );
+      return false;
     } finally {
       setIsLoading(false);
     }
   }
+
+  async function applyAndSave() {
+    const success = await loadData(riotId, region, count);
+    if (!success) return;
+    onSave(
+      mode === 'rank'
+        ? { riot_id: riotId.trim(), region }
+        : { riot_id: riotId.trim(), region, count: String(count) },
+    );
+  }
+
+  useEffect(() => {
+    if (initialConfig.riot_id) void loadData(initialConfig.riot_id, region, count);
+    // Only ever restore once, from the instance's saved config.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useTimer(instanceId, refreshRate, () => {
+    if (!isLoading && riotId) void loadData(riotId, region, count);
+  });
 
   function openSettings() {
     setError('');
@@ -447,7 +483,7 @@ export default function RiotWidget({ mode }: { mode: Mode }) {
         <Button
           type="button"
           disabled={isLoading}
-          onClick={() => void loadData()}
+          onClick={() => void applyAndSave()}
           className="h-11 w-full"
         >
           {isLoading ? (
