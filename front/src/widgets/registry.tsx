@@ -17,6 +17,8 @@ export type WidgetTypeMeta = {
   key: string;
   label: string;
   icon: LucideIcon;
+  width: number;
+  height: number;
   component: ComponentType<WidgetInstanceProps>;
 };
 
@@ -37,6 +39,8 @@ export const SERVICES: ServiceMeta[] = [
     widgetTypes: [
       {
         key: 'city_temperature',
+        width: 3,
+        height: 6,
         label: 'Température actuelle',
         icon: CloudSun,
         component: (props) => (
@@ -48,6 +52,8 @@ export const SERVICES: ServiceMeta[] = [
       },
       {
         key: 'forecast',
+        width: 6,
+        height: 6,
         label: 'Prévisions',
         icon: CalendarDays,
         component: (props) => (
@@ -67,6 +73,8 @@ export const SERVICES: ServiceMeta[] = [
     widgetTypes: [
       {
         key: 'rank',
+        width: 4,
+        height: 5,
         label: 'Classement',
         icon: Trophy,
         component: (props) => (
@@ -78,6 +86,8 @@ export const SERVICES: ServiceMeta[] = [
       },
       {
         key: 'match_history',
+        width: 4,
+        height: 7,
         label: 'Derniers matchs',
         icon: Swords,
         component: (props) => (
@@ -89,6 +99,8 @@ export const SERVICES: ServiceMeta[] = [
       },
       {
         key: 'champion_mastery',
+        width: 4,
+        height: 6,
         label: 'Maîtrise des champions',
         icon: Star,
         component: (props) => (
