@@ -28,19 +28,19 @@ export default function AuthLayout({
     <main className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden px-5 py-10">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[32rem] bg-[radial-gradient(ellipse_60%_50%_at_50%_-10%,var(--color-indigo-100),transparent)]"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[32rem] bg-[radial-gradient(ellipse_60%_50%_at_50%_-10%,color-mix(in_oklch,var(--primary),transparent_82%),transparent)]"
       />
 
       <Link
         to="/login"
-        className="mb-8 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600"
+        className="mb-8 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
       >
         <Logo />
       </Link>
 
       <section
         aria-labelledby="auth-title"
-        className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm shadow-slate-900/5 sm:p-9"
+        className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-sm shadow-slate-900/5 sm:p-9"
       >
         <h1
           id="auth-title"
@@ -48,11 +48,11 @@ export default function AuthLayout({
         >
           {title}
         </h1>
-        <p className="mt-2 mb-7 text-sm leading-6 text-slate-600">{description}</p>
+        <p className="mt-2 mb-7 text-sm leading-6 text-muted-foreground">{description}</p>
 
         {children}
 
-        <p className="mt-7 border-t border-slate-100 pt-6 text-center text-sm leading-6 text-slate-600">
+        <p className="mt-7 border-t border-border pt-6 text-center text-sm leading-6 text-muted-foreground">
           {footer}{' '}
           <Link
             to={link}

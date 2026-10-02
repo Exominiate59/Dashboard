@@ -39,6 +39,38 @@ const QUEUE_LABELS: Record<string, string> = {
   RANKED_FLEX_SR: 'Flex',
 };
 
+function tierSkin(tier: string | undefined) {
+  switch ((tier ?? '').toUpperCase()) {
+    case 'IRON':
+      return 'from-stone-500 via-stone-700 to-neutral-900';
+    case 'BRONZE':
+      return 'from-amber-600 via-amber-800 to-stone-900';
+    case 'SILVER':
+      return 'from-slate-300 via-slate-500 to-slate-700';
+    case 'GOLD':
+      return 'from-yellow-400 via-amber-500 to-amber-700';
+    case 'PLATINUM':
+      return 'from-teal-300 via-teal-600 to-cyan-800';
+    case 'EMERALD':
+      return 'from-emerald-400 via-emerald-600 to-green-900';
+    case 'DIAMOND':
+      return 'from-sky-300 via-blue-600 to-indigo-900';
+    case 'MASTER':
+      return 'from-fuchsia-400 via-purple-700 to-indigo-900';
+    case 'GRANDMASTER':
+      return 'from-red-400 via-rose-700 to-neutral-900';
+    case 'CHALLENGER':
+      return 'from-cyan-200 via-amber-300 to-blue-700';
+    default:
+      return 'from-slate-500 via-slate-700 to-slate-900';
+  }
+}
+
+function mainTier(entries: RankEntry[]) {
+  const solo = entries.find((entry) => entry.queue_type === 'RANKED_SOLO_5x5');
+  return (solo ?? entries[0])?.tier;
+}
+
 function queueLabel(queueType: string) {
   return QUEUE_LABELS[queueType] ?? queueType;
 }
@@ -75,9 +107,14 @@ export default function RiotWidget({
   const inputRef = useRef<HTMLInputElement>(null);
   const widgetRef = useRef<HTMLButtonElement>(null);
 
+  const firstRender = useRef(true);
   useEffect(() => {
-    if (editing) inputRef.current?.focus();
-    else widgetRef.current?.focus();
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    if (editing) inputRef.current?.focus({ preventScroll: true });
+    else widgetRef.current?.focus({ preventScroll: true });
   }, [editing]);
 
   const hasData = rank !== null || matches !== null || mastery !== null;
@@ -125,8 +162,6 @@ export default function RiotWidget({
 
   useEffect(() => {
     if (initialConfig.riot_id) void loadData(initialConfig.riot_id, region, count);
-    // Only ever restore once, from the instance's saved config.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useTimer(instanceId, refreshRate, () => {
@@ -141,24 +176,24 @@ export default function RiotWidget({
 
   if (!editing && mode === 'rank' && rank) {
     return (
-      <Card className="w-full max-w-sm gap-0 rounded-[2rem] p-0 shadow-lg ring-0 overflow-visible">
+      <Card className="w-full gap-0 rounded-[2rem] p-0 shadow-lg ring-0 overflow-visible">
         <button
           ref={widgetRef}
           type="button"
           onClick={openSettings}
           aria-label={`Modifier le classement de ${riotId}`}
-          className="relative flex min-h-72 w-full max-w-sm flex-col overflow-hidden rounded-[2rem] bg-gradient-to-br from-amber-500 via-orange-600 to-rose-800 p-7 text-left text-white shadow-xl shadow-orange-900/15 transition hover:-translate-y-1 hover:shadow-2xl focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-orange-500 motion-reduce:transform-none"
+          className={`relative flex min-h-72 w-full flex-col overflow-hidden rounded-[2rem] bg-gradient-to-br ${tierSkin(mainTier(rank))} p-7 text-left text-white shadow-xl shadow-orange-900/15 transition hover:-translate-y-1 hover:shadow-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 motion-reduce:transform-none`}
         >
           <Badge className="mb-4 w-fit border-white/20 bg-white/15 text-white">
             <Trophy aria-hidden="true" />
             Classement
           </Badge>
           <span className="block text-2xl font-semibold">{riotId}</span>
-          <span className="mt-1 block text-xs text-orange-100">
+          <span className="mt-1 block text-xs text-white/70">
             {RIOT_REGIONS.find((r) => r.value === region)?.label}
           </span>
           <span className="mt-5 flex flex-col gap-3">
-            {rank.length === 0 && <span className="text-sm text-orange-100">Non classé.</span>}
+            {rank.length === 0 && <span className="text-sm text-white/70">Non classé.</span>}
             {rank.map((entry) => (
               <span
                 key={entry.queue_type}
@@ -168,17 +203,17 @@ export default function RiotWidget({
                   <span className="block text-sm font-medium">
                     {queueLabel(entry.queue_type)}
                   </span>
-                  <span className="block text-xs text-orange-100">
+                  <span className="block text-xs text-white/70">
                     {entry.tier} {entry.rank} · {entry.league_points} LP
                   </span>
                 </span>
-                <span className="shrink-0 text-xs text-orange-100">
+                <span className="shrink-0 text-xs text-white/70">
                   {entry.wins}V / {entry.losses}D
                 </span>
               </span>
             ))}
           </span>
-          <span className="mt-4 text-xs text-orange-100">Touchez pour modifier</span>
+          <span className="mt-4 text-xs text-white/70">Touchez pour modifier</span>
         </button>
       </Card>
     );
@@ -186,8 +221,8 @@ export default function RiotWidget({
 
   if (!editing && mode === 'matches' && matches) {
     return (
-      <Card className="w-full max-w-sm gap-0 rounded-[2rem] p-0 shadow-lg ring-0 overflow-visible">
-        <div className="flex w-full max-w-sm flex-col rounded-[2rem] bg-gradient-to-br from-indigo-600 to-slate-900 p-6 text-white shadow-xl">
+      <Card className="w-full gap-0 rounded-[2rem] p-0 shadow-lg ring-0 overflow-visible">
+        <div className={`flex w-full flex-col rounded-[2rem] bg-gradient-to-br from-orange-500 via-rose-700 to-slate-900 p-6 text-white shadow-xl`}>
           <div className="flex items-start justify-between gap-3">
             <div>
               <Badge
@@ -198,7 +233,7 @@ export default function RiotWidget({
                 Derniers matchs · {matches.length}
               </Badge>
               <span className="block text-2xl font-semibold">{riotId}</span>
-              <span className="mt-1 block text-xs text-indigo-200">
+              <span className="mt-1 block text-xs text-white/70">
                 {RIOT_REGIONS.find((r) => r.value === region)?.label}
               </span>
             </div>
@@ -207,7 +242,7 @@ export default function RiotWidget({
               type="button"
               onClick={openSettings}
               aria-label={`Modifier l'historique de matchs de ${riotId}`}
-              className="shrink-0 rounded-full bg-white/15 p-2 text-white transition hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="shrink-0 rounded-full bg-accent p-2 text-white transition hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <Settings2
                 aria-hidden="true"
@@ -216,9 +251,9 @@ export default function RiotWidget({
             </button>
           </div>
           {matches.length === 0 && (
-            <span className="mt-4 text-sm text-indigo-200">Aucun match récent.</span>
+            <span className="mt-4 text-sm text-white/70">Aucun match récent.</span>
           )}
-          <ul className="mt-4 w-full divide-y divide-white/15">
+          <ul className="mt-4 w-full divide-y divide-border">
             {matches.map((match) => {
               const isExpanded = expandedMatchId === match.match_id;
               return (
@@ -233,7 +268,7 @@ export default function RiotWidget({
                   >
                     <span>
                       <span className="block text-sm font-medium">{match.champion}</span>
-                      <span className="block text-xs text-indigo-200">
+                      <span className="block text-xs text-white/70">
                         {match.kills}/{match.deaths}/{match.assists}
                       </span>
                     </span>
@@ -246,13 +281,13 @@ export default function RiotWidget({
                       </Badge>
                       <ChevronDown
                         aria-hidden="true"
-                        className={`size-4 text-indigo-200 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                        className={`size-4 text-white/70 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
                       />
                     </span>
                   </button>
 
                   {isExpanded && (
-                    <div className="mb-3 rounded-xl bg-black/20 p-3 text-xs text-indigo-100">
+                    <div className="mb-3 rounded-xl bg-black/20 p-3 text-xs text-white/70">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <span>{match.queue_name}</span>
                         <span aria-hidden="true">·</span>
@@ -272,25 +307,25 @@ export default function RiotWidget({
                           <span className="block text-sm font-semibold text-white">
                             {match.cs}
                           </span>
-                          <span className="text-[0.65rem] text-indigo-200">CS</span>
+                          <span className="text-[0.65rem] text-white/70">CS</span>
                         </div>
                         <div>
                           <span className="block text-sm font-semibold text-white">
                             {(match.gold_earned / 1000).toFixed(1)}k
                           </span>
-                          <span className="text-[0.65rem] text-indigo-200">Or</span>
+                          <span className="text-[0.65rem] text-white/70">Or</span>
                         </div>
                         <div>
                           <span className="block text-sm font-semibold text-white">
                             {(match.damage_to_champions / 1000).toFixed(1)}k
                           </span>
-                          <span className="text-[0.65rem] text-indigo-200">Dégâts</span>
+                          <span className="text-[0.65rem] text-white/70">Dégâts</span>
                         </div>
                         <div>
                           <span className="block text-sm font-semibold text-white">
                             {match.vision_score}
                           </span>
-                          <span className="text-[0.65rem] text-indigo-200">Vision</span>
+                          <span className="text-[0.65rem] text-white/70">Vision</span>
                         </div>
                       </div>
 
@@ -337,13 +372,13 @@ export default function RiotWidget({
 
   if (!editing && mode === 'mastery' && mastery) {
     return (
-      <Card className="w-full max-w-sm gap-0 rounded-[2rem] p-0 shadow-lg ring-0 overflow-visible">
+      <Card className="w-full gap-0 rounded-[2rem] p-0 shadow-lg ring-0 overflow-visible">
         <button
           ref={widgetRef}
           type="button"
           onClick={openSettings}
           aria-label={`Modifier la maîtrise de champions de ${riotId}`}
-          className="flex w-full max-w-sm flex-col rounded-[2rem] bg-gradient-to-br from-fuchsia-600 via-purple-700 to-indigo-900 p-6 text-left text-white shadow-xl focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-fuchsia-500"
+          className={`flex w-full flex-col rounded-[2rem] bg-gradient-to-br from-fuchsia-500 via-purple-700 to-indigo-900 p-6 text-left text-white shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-500`}
         >
           <Badge
             variant="secondary"
@@ -354,9 +389,9 @@ export default function RiotWidget({
           </Badge>
           <span className="text-2xl font-semibold">{riotId}</span>
           {mastery.length === 0 && (
-            <span className="mt-4 text-sm text-fuchsia-100">Aucune donnée de maîtrise.</span>
+            <span className="mt-4 text-sm text-white/70">Aucune donnée de maîtrise.</span>
           )}
-          <span className="mt-4 w-full divide-y divide-white/15">
+          <span className="mt-4 w-full divide-y divide-border">
             {mastery.map((champion) => (
               <span
                 key={champion.champion_id}
@@ -364,17 +399,17 @@ export default function RiotWidget({
               >
                 <span>
                   <span className="block text-sm font-medium">{champion.champion_name}</span>
-                  <span className="block text-xs text-fuchsia-100">
+                  <span className="block text-xs text-white/70">
                     Niveau {champion.champion_level}
                   </span>
                 </span>
-                <span className="shrink-0 text-xs text-fuchsia-100">
+                <span className="shrink-0 text-xs text-white/70">
                   {champion.champion_points.toLocaleString('fr-FR')} pts
                 </span>
               </span>
             ))}
           </span>
-          <span className="mt-4 text-xs text-fuchsia-100">Touchez pour modifier</span>
+          <span className="mt-4 text-xs text-white/70">Touchez pour modifier</span>
         </button>
       </Card>
     );
@@ -384,11 +419,11 @@ export default function RiotWidget({
     <Card
       role="region"
       aria-labelledby={titleId}
-      className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white py-6 shadow-sm [--card-spacing:--spacing(6)]"
+      className="w-full rounded-3xl border border-border bg-card py-6 shadow-sm [--card-spacing:--spacing(6)]"
     >
       <CardHeader>
         <div className="mb-3 flex items-center justify-between gap-3">
-          <span className="rounded-xl bg-indigo-50 p-3 text-indigo-600">
+          <span className="rounded-xl bg-accent p-3 text-primary">
             <meta.icon aria-hidden="true" />
           </span>
           <Badge variant="secondary">{meta.label}</Badge>
@@ -435,7 +470,7 @@ export default function RiotWidget({
         </label>
         <p
           id={helpId}
-          className="mb-4 text-xs leading-5 text-slate-500"
+          className="mb-4 text-xs leading-5 text-muted-foreground"
         >
           Format Pseudo#TAG, tel qu'affiché dans le client League of Legends.
         </p>
@@ -475,7 +510,7 @@ export default function RiotWidget({
         {error && (
           <p
             role="alert"
-            className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+            className="mb-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive"
           >
             {error}
           </p>
