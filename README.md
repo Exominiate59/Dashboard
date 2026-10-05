@@ -83,6 +83,17 @@ Le widget permet de choisir une ville, d'afficher sa météo, puis de rouvrir le
 
 Le fonctionnement détaillé est expliqué dans [la documentation météo](docs/meteo.md).
 
+## Deezer
+
+API publique de Deezer, sans clé ni compte. Chaque réponse contient `fetched_at` (heure serveur de la récupération).
+
+- `GET /api/deezer/artists?q=daft` : recherche d'artistes (propositions pour la saisie).
+- `GET /api/deezer/playlist?playlist_id=3155776842&limit=10` : titres d'une playlist. `playlist_id` accepte un identifiant ou un lien Deezer complet.
+- `GET /api/deezer/artist-top?artist=daft punk&limit=10` : titres les plus populaires d'un artiste.
+- `GET /api/deezer/chart?kind=tracks|albums|artists&limit=10` : classement mondial.
+
+Widgets déclarés : `top_tracks` (`playlist_id`, `limit`), `chart` (`kind`, `limit`), `artist_top` (`artist`, `limit`).
+
 ## Vérifications
 
 ```sh
