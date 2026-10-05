@@ -20,6 +20,7 @@ class DeezerTrack(BaseModel):
     duration: int
     link: str
     preview: str | None = None
+    played_at: int | None = None
 
 
 class DeezerTrackList(BaseModel):
@@ -44,3 +45,14 @@ class DeezerChart(BaseModel):
     kind: Literal["tracks", "albums", "artists"]
     items: list[DeezerChartItem]
     fetched_at: str
+
+
+class DeezerOAuthLogin(BaseModel):
+    authorize_url: str
+
+
+class DeezerConnection(BaseModel):
+    connected: bool
+    name: str | None = None
+    picture: str | None = None
+    connected_at: str | None = None

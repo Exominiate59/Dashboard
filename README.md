@@ -85,21 +85,37 @@ Le fonctionnement détaillé est expliqué dans [la documentation météo](docs/
 
 ## Deezer
 
-API publique de Deezer, sans clé ni compte. Chaque réponse contient `fetched_at` (heure serveur de la récupération).
+Tous les widgets Deezer passent par le **compte Deezer de l'utilisateur**, lié à son compte de la plateforme avec OAuth 2.0. Tant que le compte n'est pas lié, les routes de données répondent `403 Compte Deezer non connecté.` (et `401` sans connexion à la plateforme).
+
+### Configuration
+
+1. Créer une application sur <https://developers.deezer.com/myapps>.
+2. Déclarer `http://localhost:8080/api/deezer/oauth/callback` comme « Redirect URL after authentication » (adapter l'hôte en production).
+3. Renseigner dans `.env` : `DEEZER_APP_ID`, `DEEZER_APP_SECRET`, `DEEZER_REDIRECT_URI` et `FRONTEND_URL` (voir `.env.example`). Sans ces variables, `GET /api/deezer/oauth/login` répond `503`.
+
+### Connexion du compte
+
+1. Le front appelle `GET /api/deezer/oauth/login` (avec le token de la plateforme) : la réponse contient `authorize_url`.
+2. Le front redirige le navigateur vers cette URL : l'utilisateur donne son accord sur Deezer.
+3. Deezer renvoie le navigateur sur `GET /api/deezer/oauth/callback`, qui échange le code contre un token, enregistre le compte lié, puis redirige vers `FRONTEND_URL/dashboard?deezer=connected` (ou `denied` si l'utilisateur refuse, `error` en cas de problème).
+
+Le token Deezer est chiffré en base (collection `service_accounts`) et n'est jamais renvoyé au front. Le paramètre `state` est un jeton signé, valable 10 minutes, qui rattache le retour de Deezer à l'utilisateur de la plateforme. Les permissions demandées sont `basic_access`, `offline_access` (token sans expiration, nécessaire au rafraîchissement automatique) et `listening_history`.
+
+- `GET /api/deezer/connection` : `{connected, name, picture, connected_at}`.
+- `DELETE /api/deezer/connection` : délie le compte.
+
+### Données (compte lié requis, `fetched_at` dans chaque réponse)
 
 - `GET /api/deezer/artists?q=daft` : recherche d'artistes (propositions pour la saisie).
-- `GET /api/deezer/playlist?playlist_id=3155776842&limit=10` : titres d'une playlist. `playlist_id` accepte un identifiant ou un lien Deezer complet.
+- `GET /api/deezer/playlist?playlist_id=3155776842&limit=10` : titres d'une playlist (identifiant ou lien Deezer complet).
 - `GET /api/deezer/artist-top?artist=daft punk&limit=10` : titres les plus populaires d'un artiste.
 - `GET /api/deezer/chart?kind=tracks|albums|artists&limit=10` : classement mondial.
+- `GET /api/deezer/recently-played?limit=10` : titres écoutés récemment.
+- `GET /api/deezer/favorites?limit=10` : titres favoris.
 
-Widgets déclarés : `top_tracks` (`playlist_id`, `limit`), `chart` (`kind`, `limit`), `artist_top` (`artist`, `limit`).
+Si Deezer rejette le token (révoqué ou expiré), la route répond `403`, le compte lié est supprimé et l'utilisateur doit se reconnecter.
 
-## Vérifications
-
-```sh
-cd back && .venv/bin/ruff check app
-cd front && npm run build && npm run lint
-```
+Widgets déclarés : `top_tracks` (`playlist_id`, `limit`), `chart` (`kind`, `limit`), `artist_top` (`artist`, `limit`), `recently_played` (`limit`), `favorite_tracks` (`limit`).
 
 ## Marché
 

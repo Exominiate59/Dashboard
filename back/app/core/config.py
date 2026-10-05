@@ -7,6 +7,10 @@ class Settings(BaseSettings):
     jwt_secret: str
     jwt_expire_hours: int = 24
     riot_api_key: str = ""
+    deezer_app_id: str = ""
+    deezer_app_secret: str = ""
+    deezer_redirect_uri: str = "http://localhost:8080/api/deezer/oauth/callback"
+    frontend_url: str = "http://localhost:3000"
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 

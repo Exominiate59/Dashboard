@@ -27,5 +27,19 @@ SERVICE = ServiceDefinition(
                 WidgetParam(name="limit", type="integer"),
             ],
         ),
+        WidgetDefinition(
+            name="recently_played",
+            description="Display the tracks recently played on the linked Deezer account",
+            params=[
+                WidgetParam(name="limit", type="integer"),
+            ],
+        ),
+        WidgetDefinition(
+            name="favorite_tracks",
+            description="Display the favorite tracks of the linked Deezer account",
+            params=[
+                WidgetParam(name="limit", type="integer"),
+            ],
+        ),
     ],
 )
