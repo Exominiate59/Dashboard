@@ -1,6 +1,7 @@
-from typing import Literal
-
 from pydantic import BaseModel, Field
+
+WIDTH = Field(default=4, ge=3, le=12)
+HEIGHT = Field(default=4, ge=2, le=10)
 
 
 class WidgetInstanceCreate(BaseModel):
@@ -15,8 +16,8 @@ class WidgetInstanceUpdate(BaseModel):
     refresh_rate: int | None = Field(default=None, ge=10, le=86400)
 
 
-class WidgetInstanceMove(BaseModel):
-    direction: Literal["up", "down"]
+class WidgetInstanceReorder(BaseModel):
+    ids: list[str] = Field(min_length=1, max_length=100)
 
 
 class WidgetInstanceResponse(BaseModel):

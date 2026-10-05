@@ -95,7 +95,7 @@ export default function Login() {
         {message && (
           <p
             role="status"
-            className="rounded-lg bg-slate-100 p-3 text-sm leading-6 text-slate-700"
+            className="rounded-lg bg-accent p-3 text-sm leading-6 text-foreground"
           >
             {message}
           </p>

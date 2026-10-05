@@ -6,7 +6,7 @@ from app.core.security import CurrentUser
 from app.db.mongo import get_database
 from app.models.widget_instance import (
     WidgetInstanceCreate,
-    WidgetInstanceMove,
+    WidgetInstanceReorder,
     WidgetInstanceResponse,
     WidgetInstanceUpdate,
 )
@@ -42,9 +42,7 @@ async def _get_owned_instance(user_id: ObjectId, instance_id: str) -> dict:
 
 @router.get("", response_model=list[WidgetInstanceResponse])
 async def list_instances(user: CurrentUser) -> list[WidgetInstanceResponse]:
-    cursor = get_database().widget_instances.find({"user_id": user["_id"]}).sort(
-        [("service", 1), ("position", 1)]
-    )
+    cursor = get_database().widget_instances.find({"user_id": user["_id"]}).sort("position", 1)
     return [_serialize(document) async for document in cursor]
 
 
@@ -59,7 +57,7 @@ async def create_instance(
 
     database = get_database()
     last = await database.widget_instances.find_one(
-        {"user_id": user["_id"], "service": payload.service},
+        {"user_id": user["_id"]},
         sort=[("position", -1)],
     )
     next_position = 0 if last is None else last["position"] + 1
@@ -108,33 +106,29 @@ async def delete_instance(instance_id: str, user: CurrentUser) -> None:
     await get_database().widget_instances.delete_one({"_id": instance["_id"]})
 
 
-@router.post("/{instance_id}/move", response_model=list[WidgetInstanceResponse])
-async def move_instance(
-    instance_id: str, payload: WidgetInstanceMove, user: CurrentUser
+@router.post("/reorder", response_model=list[WidgetInstanceResponse])
+async def reorder_instances(
+    payload: WidgetInstanceReorder, user: CurrentUser
 ) -> list[WidgetInstanceResponse]:
-    instance = await _get_owned_instance(user["_id"], instance_id)
+    """Enregistre l'ordre du glisser-déposer : la position suit l'ordre des ids reçus."""
     database = get_database()
 
-    comparator = "$lt" if payload.direction == "up" else "$gt"
-    sort_direction = -1 if payload.direction == "up" else 1
-    neighbor = await database.widget_instances.find_one(
-        {
-            "user_id": user["_id"],
-            "service": instance["service"],
-            "position": {comparator: instance["position"]},
-        },
-        sort=[("position", sort_direction)],
-    )
+    try:
+        object_ids = [ObjectId(instance_id) for instance_id in payload.ids]
+    except InvalidId:
+        raise HTTPException(404, "Widget introuvable.") from None
 
-    if neighbor is not None:
+    owned = await database.widget_instances.find(
+        {"_id": {"$in": object_ids}, "user_id": user["_id"]}
+    ).to_list(length=len(object_ids))
+    if len(owned) != len(object_ids):
+        raise HTTPException(404, "Widget introuvable.")
+
+    for position, object_id in enumerate(object_ids):
         await database.widget_instances.update_one(
-            {"_id": instance["_id"]}, {"$set": {"position": neighbor["position"]}}
-        )
-        await database.widget_instances.update_one(
-            {"_id": neighbor["_id"]}, {"$set": {"position": instance["position"]}}
+            {"_id": object_id, "user_id": user["_id"]},
+            {"$set": {"position": position}},
         )
 
-    cursor = database.widget_instances.find(
-        {"user_id": user["_id"], "service": instance["service"]}
-    ).sort("position", 1)
+    cursor = database.widget_instances.find({"user_id": user["_id"]}).sort("position", 1)
     return [_serialize(document) async for document in cursor]

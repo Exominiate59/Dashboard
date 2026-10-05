@@ -9,8 +9,8 @@
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background-color: var(--color-slate-50);
-    color: var(--color-slate-900);
+    background-color: var(--background);
+    color: var(--foreground);
     @apply bg-background text-foreground;
   }
 
@@ -32,15 +32,15 @@
 
 @layer components {
   .form-input {
-    @apply min-h-12 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100;
+    @apply min-h-12 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-ring focus:ring-2 focus:ring-ring/20;
   }
 
   .primary-button {
-    @apply min-h-12 w-full rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600;
+    @apply min-h-12 w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring;
   }
 
   .text-link {
-    @apply rounded-sm font-semibold text-indigo-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600;
+    @apply rounded-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring;
   }
 }
 
@@ -154,4 +154,76 @@
   --sidebar-accent-foreground: var(--color-indigo-300);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: var(--color-indigo-400);
+}
+
+/* Thème sombre (classe posée sur <html> par lib/theme.ts) */
+.dark {
+  color-scheme: dark;
+  --background: #0b0b0e;
+  --foreground: var(--color-slate-100);
+  --card: #141417;
+  --card-foreground: var(--color-slate-100);
+  --popover: #141417;
+  --popover-foreground: var(--color-slate-100);
+  --primary: var(--color-lime-300);
+  --primary-foreground: #0b0b0e;
+  --secondary: #1a1a1f;
+  --secondary-foreground: var(--color-slate-100);
+  --muted: #1a1a1f;
+  --muted-foreground: var(--color-slate-400);
+  --accent: color-mix(in oklch, white, transparent 92%);
+  --accent-foreground: var(--color-lime-300);
+  --destructive: var(--color-red-500);
+  --border: color-mix(in oklch, white, transparent 90%);
+  --input: color-mix(in oklch, white, transparent 86%);
+  --ring: var(--color-lime-300);
+  --sidebar: #0e0e11;
+  --sidebar-foreground: var(--color-slate-100);
+  --sidebar-primary: var(--color-lime-300);
+  --sidebar-primary-foreground: #0b0b0e;
+  --sidebar-accent: color-mix(in oklch, white, transparent 92%);
+  --sidebar-accent-foreground: var(--color-lime-300);
+  --sidebar-border: color-mix(in oklch, white, transparent 90%);
+  --sidebar-ring: var(--color-lime-300);
+}
+
+.widget-label {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* Grille du dashboard : 1 colonne sur mobile, 6 sur tablette, 12 sur grand écran.
+   La hauteur n'est jamais imposée : chaque widget prend la place de son contenu. */
+.widget-grid {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.widget-grid > * {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+  .widget-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .widget-grid > * {
+    grid-column: span var(--span-md) / span var(--span-md);
+  }
+}
+
+@media (min-width: 1280px) {
+  .widget-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .widget-grid > * {
+    grid-column: span var(--span) / span var(--span);
+  }
 }
