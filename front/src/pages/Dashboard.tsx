@@ -1,6 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { LoaderCircle, LogOut, Plus, Trash2, X } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronUp,
+  LoaderCircle,
+  LogOut,
+  Plus,
+  RefreshCw,
+  Trash2,
+  X,
+} from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -420,89 +429,109 @@ export default function Dashboard() {
                         const widgetType = findWidgetType(instance.service, instance.widget);
                         if (!widgetType) return null;
                         const WidgetComponent = widgetType.component;
+                        const isConfirming = confirmDeleteId === instance.id;
                         return (
                           <div
                             key={instance.id}
-                            className="flex flex-col gap-2"
+                            className="group relative"
                           >
-                            <div className="flex items-center justify-between gap-2 px-1">
-                              <div className="flex items-center gap-1">
-                                <button
-                                  type="button"
-                                  disabled={index === 0}
-                                  onClick={() => void handleMove(instance.id, 'up')}
-                                  aria-label="Déplacer vers le haut"
-                                  className="rounded-md p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 disabled:pointer-events-none disabled:opacity-30"
-                                >
-                                  ↑
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={index === serviceInstances.length - 1}
-                                  onClick={() => void handleMove(instance.id, 'down')}
-                                  aria-label="Déplacer vers le bas"
-                                  className="rounded-md p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 disabled:pointer-events-none disabled:opacity-30"
-                                >
-                                  ↓
-                                </button>
-                              </div>
-                              <div className="flex items-center gap-1.5">
-                                <NativeSelect
-                                  aria-label="Fréquence de rafraîchissement"
-                                  className="[&_select]:h-7 [&_select]:py-0 [&_select]:text-xs"
-                                  value={instance.refresh_rate}
-                                  onChange={(event) =>
-                                    void handleRefreshRateChange(
-                                      instance.id,
-                                      Number(event.target.value),
-                                    )
-                                  }
-                                >
-                                  {REFRESH_RATE_OPTIONS.map((option) => (
-                                    <option
-                                      key={option.value}
-                                      value={option.value}
-                                    >
-                                      {option.label}
-                                    </option>
-                                  ))}
-                                </NativeSelect>
-                                {confirmDeleteId === instance.id ? (
-                                  <span className="flex items-center gap-1">
-                                    <button
-                                      type="button"
-                                      onClick={() => void handleDelete(instance.id)}
-                                      className="rounded-md bg-red-600 px-2 py-1 text-xs font-medium text-white hover:bg-red-700"
-                                    >
-                                      Supprimer
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => setConfirmDeleteId(null)}
-                                      aria-label="Annuler la suppression"
-                                      className="rounded-md p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
-                                    >
-                                      <X className="size-4" />
-                                    </button>
-                                  </span>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    onClick={() => setConfirmDeleteId(instance.id)}
-                                    aria-label="Supprimer ce widget"
-                                    className="rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
-                                  >
-                                    <Trash2 className="size-4" />
-                                  </button>
-                                )}
-                              </div>
-                            </div>
                             <WidgetComponent
                               instanceId={instance.id}
                               initialConfig={instance.config}
                               refreshRate={instance.refresh_rate}
                               onSave={(config) => void handleSaveConfig(instance.id, config)}
                             />
+
+                            <div
+                              className={`absolute -top-3 right-3 z-10 flex items-center gap-0.5 rounded-full border border-slate-200 bg-white/95 p-1 shadow-md backdrop-blur-sm transition-opacity duration-150 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100 ${
+                                isConfirming
+                                  ? '[@media(hover:hover)]:pointer-events-auto [@media(hover:hover)]:opacity-100'
+                                  : '[@media(hover:hover)]:pointer-events-none [@media(hover:hover)]:group-hover:pointer-events-auto [@media(hover:hover)]:group-focus-within:pointer-events-auto'
+                              }`}
+                            >
+                              {isConfirming ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => void handleDelete(instance.id)}
+                                    className="rounded-full bg-red-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-red-700"
+                                  >
+                                    Supprimer
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteId(null)}
+                                    aria-label="Annuler la suppression"
+                                    className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                                  >
+                                    <X className="size-3.5" />
+                                  </button>
+                                </>
+                              ) : (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={index === 0}
+                                    onClick={() => void handleMove(instance.id, 'up')}
+                                    aria-label="Déplacer vers le haut"
+                                    className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:pointer-events-none disabled:opacity-30"
+                                  >
+                                    <ChevronUp className="size-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={index === serviceInstances.length - 1}
+                                    onClick={() => void handleMove(instance.id, 'down')}
+                                    aria-label="Déplacer vers le bas"
+                                    className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:pointer-events-none disabled:opacity-30"
+                                  >
+                                    <ChevronDown className="size-3.5" />
+                                  </button>
+                                  <span
+                                    aria-hidden="true"
+                                    className="mx-0.5 h-4 w-px bg-slate-200"
+                                  />
+                                  <span className="relative flex items-center">
+                                    <RefreshCw
+                                      aria-hidden="true"
+                                      className="pointer-events-none absolute left-1.5 size-3 text-slate-400"
+                                    />
+                                    <NativeSelect
+                                      aria-label="Fréquence de rafraîchissement"
+                                      className="[&_select]:h-6 [&_select]:w-6 [&_select]:appearance-none [&_select]:border-none [&_select]:bg-transparent [&_select]:py-0 [&_select]:pr-0 [&_select]:pl-6 [&_select]:text-transparent [&_select]:shadow-none [&_svg]:hidden"
+                                      value={instance.refresh_rate}
+                                      onChange={(event) =>
+                                        void handleRefreshRateChange(
+                                          instance.id,
+                                          Number(event.target.value),
+                                        )
+                                      }
+                                    >
+                                      {REFRESH_RATE_OPTIONS.map((option) => (
+                                        <option
+                                          key={option.value}
+                                          value={option.value}
+                                        >
+                                          {option.label}
+                                        </option>
+                                      ))}
+                                    </NativeSelect>
+                                  </span>
+                                  <span
+                                    aria-hidden="true"
+                                    className="mx-0.5 h-4 w-px bg-slate-200"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteId(instance.id)}
+                                    aria-label="Supprimer ce widget"
+                                    className="rounded-full p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                                  >
+                                    <Trash2 className="size-3.5" />
+                                  </button>
+                                </>
+                              )}
+                            </div>
                           </div>
                         );
                       })}
