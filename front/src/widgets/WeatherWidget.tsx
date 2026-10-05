@@ -1,4 +1,4 @@
-import { CalendarDays, CloudSun, Settings2, LoaderCircle, MapPin } from 'lucide-react';
+import { CalendarDays, CloudSun, LoaderCircle, MapPin } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -23,6 +23,19 @@ import {
 } from '../api/weather';
 import { useTimer } from '../lib/timer';
 import type { WidgetInstanceProps } from './types';
+
+function weatherSkin(code: number) {
+  if (code === 0) return 'from-amber-400 via-orange-500 to-rose-600';
+  if ([1, 2, 3].includes(code)) return 'from-sky-500 via-blue-600 to-indigo-800';
+  if ([45, 48].includes(code)) return 'from-slate-400 via-slate-600 to-slate-800';
+  if (code >= 51 && code <= 57) return 'from-sky-500 via-slate-600 to-slate-800';
+  if (code >= 61 && code <= 67) return 'from-sky-600 via-blue-700 to-slate-900';
+  if (code >= 71 && code <= 77) return 'from-sky-300 via-sky-500 to-indigo-700';
+  if (code >= 80 && code <= 82) return 'from-blue-600 via-indigo-700 to-slate-900';
+  if (code >= 85 && code <= 86) return 'from-cyan-300 via-sky-500 to-indigo-700';
+  if (code >= 95) return 'from-violet-500 via-purple-700 to-slate-900';
+  return 'from-slate-500 via-slate-600 to-slate-800';
+}
 
 function describeWeather(code: number) {
   if (code === 0) return 'Ciel dégagé';
@@ -67,9 +80,14 @@ export default function WeatherWidget({
   const inputRef = useRef<HTMLInputElement>(null);
   const widgetRef = useRef<HTMLButtonElement>(null);
 
+  const firstRender = useRef(true);
   useEffect(() => {
-    if (editing && location) inputRef.current?.focus();
-    else widgetRef.current?.focus();
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    if (editing && location) inputRef.current?.focus({ preventScroll: true });
+    else widgetRef.current?.focus({ preventScroll: true });
   }, [editing, location]);
 
   async function loadFromConfig(city: string, unit: TemperatureUnit, dayCount: number) {
@@ -102,8 +120,6 @@ export default function WeatherWidget({
         Number(initialConfig.days) || 5,
       );
     }
-    // Only ever restore once, from the instance's saved config.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useTimer(instanceId, refreshRate, () => {
@@ -188,13 +204,13 @@ export default function WeatherWidget({
 
   if (!editing && isForecast && forecast) {
     return (
-      <Card className="w-full max-w-sm gap-0 rounded-[2rem] p-0 shadow-lg ring-0 overflow-visible">
+      <Card className="w-full gap-0 rounded-[2rem] p-0 shadow-lg ring-0 overflow-visible">
         <button
           ref={widgetRef}
           type="button"
           onClick={openSettings}
           aria-label={`Modifier les prévisions météo de ${forecast.city}`}
-          className="flex w-full max-w-sm flex-col rounded-[2rem] bg-gradient-to-br from-indigo-600 to-slate-900 p-6 text-left text-white shadow-xl focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-indigo-500"
+          className={`flex w-full flex-col rounded-[2rem] bg-gradient-to-br ${weatherSkin(forecast.days[0]?.weather_code ?? 0)} p-6 text-left text-white shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
         >
           <Badge
             variant="secondary"
@@ -204,13 +220,13 @@ export default function WeatherWidget({
             Prévisions · {forecast.days.length} jours
           </Badge>
           <span className="mt-1 text-2xl font-semibold">{forecast.city}</span>
-          <span className="mt-1 text-xs text-indigo-200">
+          <span className="mt-1 text-xs text-white/70">
             {[location?.admin1, forecast.country].filter(Boolean).join(', ')}
           </span>
-          <span className="mt-4 text-xs text-indigo-200">
+          <span className="mt-4 text-xs text-white/70">
             Aujourd’hui compris · min. / max.
           </span>
-          <span className="mt-2 w-full divide-y divide-white/15">
+          <span className="mt-2 w-full divide-y divide-border">
             {forecast.days.map((day) => (
               <span
                 key={day.date}
@@ -224,7 +240,7 @@ export default function WeatherWidget({
                       month: 'short',
                     })}
                   </span>
-                  <span className="block text-xs text-indigo-200">
+                  <span className="block text-xs text-white/70">
                     {describeWeather(day.weather_code)}
                   </span>
                 </span>
@@ -235,7 +251,7 @@ export default function WeatherWidget({
               </span>
             ))}
           </span>
-          <span className="mt-4 text-xs text-indigo-200">Touchez pour modifier</span>
+          <span className="mt-4 text-xs text-white/70">Touchez pour modifier</span>
         </button>
       </Card>
     );
@@ -243,13 +259,13 @@ export default function WeatherWidget({
 
   if (!editing && weather) {
     return (
-      <Card className="w-full max-w-sm gap-0 rounded-[2rem] p-0 shadow-lg ring-0 overflow-visible">
+      <Card className="w-full gap-0 rounded-[2rem] p-0 shadow-lg ring-0 overflow-visible">
         <button
           ref={widgetRef}
           type="button"
           onClick={openSettings}
           aria-label={`Modifier les paramètres météo de ${weather.city}`}
-          className="relative flex min-h-72 w-full max-w-sm flex-col overflow-hidden rounded-[2rem] bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-800 p-7 text-left text-white shadow-xl shadow-blue-900/15 transition hover:-translate-y-1 hover:shadow-2xl focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-indigo-500 motion-reduce:transform-none"
+          className={`relative flex min-h-72 w-full flex-col overflow-hidden rounded-[2rem] bg-gradient-to-br ${weatherSkin(weather.weather_code)} p-7 text-left text-white shadow-xl shadow-blue-900/15 transition hover:-translate-y-1 hover:shadow-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transform-none`}
         >
           <Badge className="mb-4 border-white/20 bg-white/15 text-white">
             <CloudSun aria-hidden="true" />
@@ -258,24 +274,18 @@ export default function WeatherWidget({
           <span className="flex w-full items-start justify-between gap-4">
             <span>
               <span className="block text-2xl font-semibold">{weather.city}</span>
-              <span className="mt-1 block text-sm text-blue-100">
+              <span className="mt-1 block text-sm text-white/70">
                 {[location?.admin1, weather.country].filter(Boolean).join(', ')}
               </span>
             </span>
-            <span
-              aria-hidden="true"
-              className="rounded-full bg-white/15 px-3 py-1 text-lg"
-            >
-              <Settings2 className="size-4" />
-            </span>
           </span>
-          <span className="my-5 block text-6xl font-light tracking-tight">
+          <span className="my-5 block text-5xl font-light tracking-tight whitespace-nowrap">
             {weather.temperature.toLocaleString('fr-FR')} {weather.unit}
           </span>
           <span className="mt-auto block font-medium">
             {describeWeather(weather.weather_code)}
           </span>
-          <span className="mt-3 block text-xs text-blue-100">Touchez pour modifier</span>
+          <span className="mt-3 block text-xs text-white/70">Touchez pour modifier</span>
         </button>
       </Card>
     );
@@ -285,11 +295,11 @@ export default function WeatherWidget({
     <Card
       role="region"
       aria-labelledby={titleId}
-      className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white py-6 shadow-sm [--card-spacing:--spacing(6)]"
+      className="w-full rounded-3xl border border-border bg-card py-6 shadow-sm [--card-spacing:--spacing(6)]"
     >
       <CardHeader>
         <div className="mb-3 flex items-center justify-between gap-3">
-          <span className="rounded-xl bg-indigo-50 p-3 text-indigo-600">
+          <span className="rounded-xl bg-accent p-3 text-primary">
             {isForecast ? (
               <CalendarDays aria-hidden="true" />
             ) : (
@@ -374,13 +384,13 @@ export default function WeatherWidget({
         </label>
         <p
           id={helpId}
-          className="mt-2 text-xs leading-5 text-slate-500"
+          className="mt-2 text-xs leading-5 text-muted-foreground"
         >
           Saisissez au moins 2 caractères, puis choisissez une proposition.
         </p>
         <div
           aria-live="polite"
-          className="mt-3 text-sm text-slate-500"
+          className="mt-3 text-sm text-muted-foreground"
         >
           {searching && 'Recherche en cours…'}
           {!searching && searched && suggestions.length === 0 && 'Aucune ville trouvée.'}
@@ -397,7 +407,7 @@ export default function WeatherWidget({
         {suggestions.length > 0 && (
           <ul
             aria-label="Villes proposées"
-            className="mt-3 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200"
+            className="mt-3 divide-y divide-border overflow-hidden rounded-xl border border-border"
           >
             {suggestions.map((suggestion) => (
               <li key={suggestion.id}>
@@ -406,15 +416,15 @@ export default function WeatherWidget({
                   disabled={isLoading}
                   onClick={() => void selectLocation(suggestion)}
                   variant="ghost"
-                  className="h-auto w-full justify-start gap-3 rounded-none px-4 py-3 text-left whitespace-normal hover:bg-indigo-50"
+                  className="h-auto w-full justify-start gap-3 rounded-none px-4 py-3 text-left whitespace-normal hover:bg-accent"
                 >
                   <MapPin
                     aria-hidden="true"
-                    className="size-4 shrink-0 text-indigo-500"
+                    className="size-4 shrink-0 text-primary"
                   />
                   <span>
                     <span className="block text-sm font-semibold">{suggestion.name}</span>
-                    <span className="block text-xs text-slate-500">
+                    <span className="block text-xs text-muted-foreground">
                       {[suggestion.admin1, suggestion.country].filter(Boolean).join(', ')}
                     </span>
                   </span>
@@ -426,7 +436,7 @@ export default function WeatherWidget({
         {(error || searchError) && (
           <p
             role="alert"
-            className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+            className="mt-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive"
           >
             {error || searchError}
           </p>
@@ -438,7 +448,7 @@ export default function WeatherWidget({
             onClick={() => void selectLocation(location)}
             className="mt-5 h-11 w-full"
           >
-            Appliquer à {location.name}
+            Appliquer
           </Button>
         )}
       </CardContent>

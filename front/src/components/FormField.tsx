@@ -18,7 +18,7 @@ export default function FormField({
     <div>
       <label
         htmlFor={name}
-        className="mb-2 block text-sm font-medium text-slate-700"
+        className="mb-2 block text-sm font-medium text-foreground"
       >
         {label}
       </label>
@@ -39,7 +39,7 @@ export default function FormField({
             onClick={() => setVisible(!visible)}
             aria-label={`Afficher ${label.toLowerCase()}`}
             aria-pressed={visible}
-            className="absolute inset-y-1 right-1 rounded-md px-3 text-xs font-medium text-slate-600 hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-indigo-600"
+            className="absolute inset-y-1 right-1 rounded-md px-3 text-xs font-medium text-muted-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-ring"
           >
             {visible ? 'Masquer' : 'Afficher'}
           </button>

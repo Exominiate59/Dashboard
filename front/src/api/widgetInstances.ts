@@ -45,14 +45,11 @@ export async function deleteInstance(id: string): Promise<void> {
   if (!response.ok) throw new Error('Impossible de supprimer ce widget.');
 }
 
-export async function moveInstance(
-  id: string,
-  direction: 'up' | 'down',
-): Promise<WidgetInstance[]> {
-  const response = await authFetch(`/api/widget-instances/${id}/move`, {
+export async function reorderInstances(ids: string[]): Promise<WidgetInstance[]> {
+  const response = await authFetch('/api/widget-instances/reorder', {
     method: 'POST',
-    body: JSON.stringify({ direction }),
+    body: JSON.stringify({ ids }),
   });
-  if (!response.ok) throw new Error('Impossible de déplacer ce widget.');
+  if (!response.ok) throw new Error('Impossible d’enregistrer le nouvel ordre.');
   return response.json();
 }
