@@ -92,7 +92,12 @@ async def get_account(riot_id: str, region: str) -> RiotAccount:
         return RiotAccount(
             puuid=data["puuid"], game_name=data["gameName"], tag_line=data["tagLine"]
         )
-    except (RiotAccountNotFoundError, RiotRegionError, RiotAuthError, RiotProviderError):
+    except (
+        RiotAccountNotFoundError,
+        RiotRegionError,
+        RiotAuthError,
+        RiotProviderError,
+    ):
         raise
     except (httpx.HTTPError, KeyError, TypeError, ValueError) as error:
         raise RiotProviderError from error
@@ -120,7 +125,12 @@ async def get_rank(riot_id: str, region: str) -> list[RankEntry]:
             )
             for entry in entries
         ]
-    except (RiotAccountNotFoundError, RiotRegionError, RiotAuthError, RiotProviderError):
+    except (
+        RiotAccountNotFoundError,
+        RiotRegionError,
+        RiotAuthError,
+        RiotProviderError,
+    ):
         raise
     except (httpx.HTTPError, KeyError, TypeError, ValueError) as error:
         raise RiotProviderError from error
@@ -243,7 +253,12 @@ async def get_match_history(
                     )
                 )
         return summaries
-    except (RiotAccountNotFoundError, RiotRegionError, RiotAuthError, RiotProviderError):
+    except (
+        RiotAccountNotFoundError,
+        RiotRegionError,
+        RiotAuthError,
+        RiotProviderError,
+    ):
         raise
     except (httpx.HTTPError, KeyError, TypeError, ValueError, StopIteration) as error:
         raise RiotProviderError from error
@@ -273,7 +288,12 @@ async def get_champion_mastery(
             )
             for entry in entries
         ]
-    except (RiotAccountNotFoundError, RiotRegionError, RiotAuthError, RiotProviderError):
+    except (
+        RiotAccountNotFoundError,
+        RiotRegionError,
+        RiotAuthError,
+        RiotProviderError,
+    ):
         raise
     except (httpx.HTTPError, KeyError, TypeError, ValueError) as error:
         raise RiotProviderError from error

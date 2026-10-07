@@ -42,7 +42,11 @@ async def _get_owned_instance(user_id: ObjectId, instance_id: str) -> dict:
 
 @router.get("", response_model=list[WidgetInstanceResponse])
 async def list_instances(user: CurrentUser) -> list[WidgetInstanceResponse]:
-    cursor = get_database().widget_instances.find({"user_id": user["_id"]}).sort("position", 1)
+    cursor = (
+        get_database()
+        .widget_instances.find({"user_id": user["_id"]})
+        .sort("position", 1)
+    )
     return [_serialize(document) async for document in cursor]
 
 
@@ -130,5 +134,7 @@ async def reorder_instances(
             {"$set": {"position": position}},
         )
 
-    cursor = database.widget_instances.find({"user_id": user["_id"]}).sort("position", 1)
+    cursor = database.widget_instances.find({"user_id": user["_id"]}).sort(
+        "position", 1
+    )
     return [_serialize(document) async for document in cursor]
