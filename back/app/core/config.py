@@ -10,6 +10,11 @@ class Settings(BaseSettings):
     github_client_id: str = ""
     github_client_secret: str = ""
     github_redirect_uri: str = "http://localhost:8080/api/github/oauth/callback"
+    # Empty: the login reuses github_redirect_uri, already registered on the OAuth App.
+    github_login_redirect_uri: str = ""
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    google_redirect_uri: str = "http://localhost:8080/api/auth/oauth/google/callback"
     frontend_url: str = "http://localhost:3000"
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")

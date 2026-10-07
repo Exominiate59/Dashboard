@@ -38,7 +38,10 @@ async def register(user: UserCreate):
 async def login(credentials: UserLogin):
     user = await get_database().users.find_one({"email": str(credentials.email)})
 
-    password_ok = user is not None and await run_in_threadpool(
+    # Accounts created through a social login have no password.
+    password_ok = (
+        user is not None and user.get("password_hash") is not None
+    ) and await run_in_threadpool(
         password_hasher.verify,
         credentials.password,
         user["password_hash"],

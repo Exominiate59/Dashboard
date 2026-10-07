@@ -10,6 +10,7 @@ from app.api.routes.github import router as github_router
 from app.api.routes.health import router as health_router
 from app.api.routes.market import router as market_router
 from app.api.routes.riot import router as riot_router
+from app.api.routes.social_auth import router as social_auth_router
 from app.api.routes.weather import router as weather_router
 from app.api.routes.widget_instances import router as widget_instances_router
 from app.db.mongo import close_client, get_client, get_database
@@ -35,6 +36,14 @@ async def lifespan(app: FastAPI):
         [("user_id", 1), ("service", 1)], unique=True
     )
 
+    await get_database().social_identities.create_index(
+        [("provider", 1), ("provider_id", 1)], unique=True
+    )
+
+    login_codes = get_database().login_codes
+    await login_codes.create_index("code_hash", unique=True)
+    await login_codes.create_index("expires_at", expireAfterSeconds=0)
+
     yield
     await close_client()
 
@@ -51,6 +60,7 @@ app.add_middleware(
 app.include_router(about_router)
 app.include_router(health_router)
 app.include_router(auth_router)
+app.include_router(social_auth_router)
 app.include_router(weather_router)
 app.include_router(deezer_router)
 app.include_router(riot_router)

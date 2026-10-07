@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 
 import AuthLayout from '../components/AuthLayout';
 import FormField from '../components/FormField';
+import SocialLogin from '../components/SocialLogin';
 
 export default function Register() {
   const [message, setMessage] = useState('');
@@ -127,6 +128,8 @@ export default function Register() {
           </p>
         )}
       </form>
+
+      <SocialLogin />
     </AuthLayout>
   );
 }

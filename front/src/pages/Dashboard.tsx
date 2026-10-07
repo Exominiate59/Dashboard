@@ -24,6 +24,7 @@ import {
   updateInstance,
   type WidgetInstance,
 } from '../api/widgetInstances';
+import { clearSession } from '../lib/session';
 import { applyTheme, getStoredTheme, type Theme } from '../lib/theme';
 import { SERVICES, findWidgetType } from '../widgets/registry';
 
@@ -128,8 +129,7 @@ export default function Dashboard() {
   }
 
   function handleLogout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('username');
+    clearSession();
     navigate('/login', { replace: true });
   }
 
