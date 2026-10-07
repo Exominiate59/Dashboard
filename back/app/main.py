@@ -5,7 +5,6 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes.about import router as about_router
 from app.api.routes.auth import router as auth_router
-from app.api.routes.deezer import router as deezer_router
 from app.api.routes.github import router as github_router
 from app.api.routes.health import router as health_router
 from app.api.routes.market import router as market_router
@@ -52,7 +51,6 @@ app.include_router(about_router)
 app.include_router(health_router)
 app.include_router(auth_router)
 app.include_router(weather_router)
-app.include_router(deezer_router)
 app.include_router(riot_router)
 app.include_router(market_router)
 app.include_router(github_router)

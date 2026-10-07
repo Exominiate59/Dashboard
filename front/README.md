@@ -14,7 +14,7 @@ Dans Docker, la variable `API_URL` pointe vers `http://backend:8000`.
 
 - `src/pages/` : pages (connexion, inscription, dashboard).
 - `src/components/` : composants partagés.
-- `src/widgets/` : un dossier par service (weather, steam, deezer).
+- `src/widgets/` : un composant par service (météo, Riot, marché, GitHub) et `registry.tsx`.
 - `src/index.css` : Tailwind et styles communs.
 
 ```sh
