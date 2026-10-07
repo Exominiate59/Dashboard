@@ -159,6 +159,29 @@ npm run dev
 
 Pour protéger une route, ajouter le paramètre `user: CurrentUser` (depuis `app.core.security`).
 
+### Connexion avec GitHub ou Google
+
+Sur les pages de connexion et d'inscription, un bouton « Continuer avec GitHub » ou « Continuer avec Google » apparaît pour chaque fournisseur configuré sur le serveur (`GET /api/auth/oauth/providers`). C'est une connexion au Dashboard, distincte de la liaison du compte GitHub pour les widgets (voir [GitHub](#github)).
+
+**Configuration**
+
+- GitHub : la même OAuth App et le même callback que pour les widgets (`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`), il n'y a rien à ajouter. Le back distingue la connexion de la liaison des widgets grâce au `state`. `GITHUB_LOGIN_REDIRECT_URI` n'est utile que pour passer par une autre URL, à enregistrer alors sur l'application.
+- Google : sur https://console.cloud.google.com, créer un projet, configurer l'écran de consentement OAuth (en mode « Testing », ajouter les comptes autorisés comme utilisateurs de test), puis créer des identifiants « ID client OAuth » de type « Application Web » avec l'URI de redirection `http://localhost:8080/api/auth/oauth/google/callback`. Renseigner `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` (et `GOOGLE_REDIRECT_URI` si l'adresse change).
+
+**Flux**
+
+1. Le bouton ouvre `GET /api/auth/oauth/{github|google}/start`, qui redirige vers le fournisseur.
+2. Le fournisseur renvoie vers le callback (`GET /api/auth/oauth/google/callback` ; pour GitHub, `GET /api/github/oauth/callback`, partagé avec les widgets). Le back retrouve le compte lié à cette identité, ou en crée un, puis redirige vers `FRONTEND_URL/auth/callback?code=...`.
+3. La page `/auth/callback` envoie ce code à `POST /api/auth/oauth/exchange` et reçoit le token du Dashboard.
+
+Sécurité :
+- Le `state` est un JWT signé de 10 minutes, propre à chaque fournisseur. Il est lié au navigateur par un cookie `HttpOnly` : un lien de retour envoyé à quelqu'un d'autre est refusé.
+- Le token n'apparaît jamais dans une adresse : le code est à usage unique, valable 60 secondes et stocké haché.
+- Le compte est identifié par l'identifiant du fournisseur, pas par l'email. Un email n'est retenu que s'il est vérifié par le fournisseur, et l'identité n'est jamais rattachée automatiquement à un compte existant portant le même email (l'inscription par mot de passe ne vérifie pas l'email : on laisserait sinon prendre le compte de quelqu'un d'autre). Dans ce cas, la page de connexion invite à utiliser le mot de passe.
+- Un compte créé ainsi n'a pas de mot de passe. Le pseudo vient du fournisseur et reçoit un suffixe s'il est déjà pris.
+
+Routes : `GET /api/auth/oauth/providers`, `GET /api/auth/oauth/{provider}/start`, `GET /api/auth/oauth/{provider}/callback`, `POST /api/auth/oauth/exchange`.
+
 ## Widgets
 
 - `GET /api/widget-instances` : widgets de l'utilisateur connecté, triés par position.

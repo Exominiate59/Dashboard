@@ -1,8 +1,11 @@
-import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState, type FormEvent } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import AuthLayout from '../components/AuthLayout';
 import FormField from '../components/FormField';
+import SocialLogin from '../components/SocialLogin';
+import { socialMessage } from '../lib/social';
+import { saveSession } from '../lib/session';
 
 type LoginResponse = {
   access_token: string;
@@ -10,9 +13,15 @@ type LoginResponse = {
 };
 
 export default function Login() {
-  const [message, setMessage] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [message, setMessage] = useState(() => socialMessage(searchParams.get('social')));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
+
+  // The status came from the redirect: keep the message, drop it from the address.
+  useEffect(() => {
+    if (searchParams.has('social')) setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -46,8 +55,7 @@ export default function Login() {
       }
 
       const data = (await response.json()) as LoginResponse;
-      localStorage.setItem('token', data.access_token);
-      localStorage.setItem('username', data.username);
+      saveSession(data.access_token, data.username);
       navigate('/dashboard');
     } catch {
       setMessage('Impossible de contacter le serveur.');
@@ -101,6 +109,8 @@ export default function Login() {
           </p>
         )}
       </form>
+
+      <SocialLogin />
     </AuthLayout>
   );
 }

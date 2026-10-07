@@ -3,9 +3,10 @@ from typing import Annotated, Literal
 
 from bson import ObjectId
 from bson.errors import InvalidId
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import RedirectResponse
 
+from app.api.routes import social_auth
 from app.core.cache import TTLCache
 from app.core.config import settings
 from app.core.oauth_state import InvalidOAuthStateError, read_state
@@ -59,11 +60,18 @@ async def oauth_login(user: CurrentUser) -> GithubOAuthLogin:
 
 @router.get("/oauth/callback", include_in_schema=False)
 async def oauth_callback(
+    request: Request,
     code: str | None = None,
     state: str | None = None,
     error: str | None = None,
 ) -> RedirectResponse:
-    """Called by the browser when GitHub sends the user back."""
+    """Called by the browser when GitHub sends the user back.
+
+    The same URL serves the account linking (widgets) and the sign-in to the
+    Dashboard: the state tells them apart.
+    """
+    if state and social_auth.is_login_state("github", state):
+        return await social_auth.handle_callback("github", request, code, state, error)
     if error:
         return _back_to_front("denied")
     if not code or not state:
