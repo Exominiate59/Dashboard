@@ -14,7 +14,9 @@ env:
 jobs:
   checks:
     name: basic sanity checks
-    runs-on: self-hosted
+    # Epitech's self-hosted runner only exists in the school repo; a personal
+    # repo has none, so its jobs would wait for a runner forever.
+    runs-on: ${{ github.repository == 'EpitechPGE3-2026/G-WEB-500-LIL-5-1-dashboard-1' && 'self-hosted' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
 
