@@ -1,6 +1,10 @@
 import {
+  ArrowLeftRight,
   CalendarDays,
+  ChartLine,
   CloudSun,
+  Coins,
+  CircleDollarSign,
   Gamepad2,
   Star,
   Swords,
@@ -9,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 
+import MarketWidget from './MarketWidget';
 import RiotWidget from './RiotWidget';
 import WeatherWidget from './WeatherWidget';
 import type { WidgetInstanceProps } from './types';
@@ -106,6 +111,53 @@ export const SERVICES: ServiceMeta[] = [
         component: (props) => (
           <RiotWidget
             mode="mastery"
+            {...props}
+          />
+        ),
+      },
+    ],
+  },
+  {
+    id: 'market',
+    icon: CircleDollarSign,
+    title: 'Crypto & devises',
+    description: 'Cours des cryptomonnaies, historique et taux de change.',
+    widgetTypes: [
+      {
+        key: 'crypto_price',
+        label: 'Cours d’une crypto',
+        icon: Coins,
+        width: 3,
+        height: 4,
+        component: (props) => (
+          <MarketWidget
+            mode="price"
+            {...props}
+          />
+        ),
+      },
+      {
+        key: 'price_history',
+        label: 'Historique des prix',
+        icon: ChartLine,
+        width: 6,
+        height: 5,
+        component: (props) => (
+          <MarketWidget
+            mode="history"
+            {...props}
+          />
+        ),
+      },
+      {
+        key: 'exchange_rate',
+        label: 'Taux de change',
+        icon: ArrowLeftRight,
+        width: 3,
+        height: 4,
+        component: (props) => (
+          <MarketWidget
+            mode="rate"
             {...props}
           />
         ),

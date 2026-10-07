@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useMemo, useState, type CSSProperties } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import {
   GripVertical,
@@ -35,7 +35,6 @@ const REFRESH_RATE_OPTIONS = [
   { value: 3600, label: '1 h' },
 ];
 
-
 export default function Dashboard() {
   const navigate = useNavigate();
   const username = localStorage.getItem('username');
@@ -54,6 +53,8 @@ export default function Dashboard() {
   const [addError, setAddError] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [settingsId, setSettingsId] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState('');
+  const moveHintId = useId();
 
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropId, setDropId] = useState<string | null>(null);
@@ -88,6 +89,25 @@ export default function Dashboard() {
 
   function countFor(serviceId: string) {
     return instances.filter((instance) => instance.service === serviceId).length;
+  }
+
+  async function moveByKeyboard(instanceId: string, offset: number) {
+    const next = [...ordered];
+    const from = next.findIndex((instance) => instance.id === instanceId);
+    const to = from + offset;
+    if (from < 0 || to < 0 || to >= next.length) return;
+
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    const reindexed = next.map((instance, index) => ({ ...instance, position: index }));
+    setInstances(reindexed);
+    setStatusMessage(`${moved.widget} déplacé en position ${to + 1} sur ${next.length}.`);
+
+    try {
+      await reorderInstances(reindexed.map((instance) => instance.id));
+    } catch {
+      setLoadError("Le nouvel ordre n'a pas pu être enregistré.");
+    }
   }
 
   function handleLogout() {
@@ -167,6 +187,12 @@ export default function Dashboard() {
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
+      <a
+        href="#contenu"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+      >
+        Aller au contenu
+      </a>
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-border bg-sidebar px-4 py-6 lg:flex">
         <Logo />
 
@@ -272,7 +298,22 @@ export default function Dashboard() {
           </span>
         </header>
 
-        <main className="w-full px-5 py-8 sm:px-8">
+        <main
+          id="contenu"
+          className="w-full px-5 py-8 sm:px-8"
+        >
+          <p
+            id={moveHintId}
+            className="sr-only"
+          >
+            Utilisez les flèches du clavier pour déplacer ce widget, ou glissez-le à la souris.
+          </p>
+          <p
+            aria-live="polite"
+            className="sr-only"
+          >
+            {statusMessage}
+          </p>
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h1 className="text-3xl font-bold tracking-tight">Bonjour, {username}</h1>
@@ -381,7 +422,10 @@ export default function Dashboard() {
           )}
 
           {isLoading && (
-            <p className="mt-10 flex items-center gap-2 text-sm text-muted-foreground">
+            <p
+              aria-live="polite"
+              className="mt-10 flex items-center gap-2 text-sm text-muted-foreground"
+            >
               <LoaderCircle
                 className="size-4 animate-spin"
                 aria-hidden="true"
@@ -442,7 +486,8 @@ export default function Dashboard() {
                     } ${dragId === instance.id ? 'opacity-40' : ''}`}
                   >
                     <span className="absolute top-2 right-2 z-10 flex items-center gap-1 rounded-full bg-background/85 p-1 opacity-0 shadow-sm backdrop-blur transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-                      <span
+                      <button
+                        type="button"
                         draggable
                         onDragStart={(event) => {
                           setDragId(instance.id);
@@ -453,13 +498,24 @@ export default function Dashboard() {
                           setDragId(null);
                           setDropId(null);
                         }}
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`Déplacer ${widgetType.label}`}
-                        className="cursor-grab rounded-full p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground active:cursor-grabbing"
+                        onKeyDown={(event) => {
+                          if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+                            event.preventDefault();
+                            void moveByKeyboard(instance.id, -1);
+                          }
+                          if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+                            event.preventDefault();
+                            void moveByKeyboard(instance.id, 1);
+                          }
+                        }}
+                        aria-label={`Déplacer ${widgetType.label}, position ${
+                          visibleInstances.findIndex((entry) => entry.id === instance.id) + 1
+                        } sur ${visibleInstances.length}`}
+                        aria-describedby={moveHintId}
+                        className="cursor-grab rounded-full p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:cursor-grabbing"
                       >
                         <GripVertical className="size-4" />
-                      </span>
+                      </button>
 
                       {settingsId !== instance.id ? (
                         <button
@@ -469,6 +525,7 @@ export default function Dashboard() {
                             setConfirmDeleteId(null);
                           }}
                           aria-label={`Réglages de ${widgetType.label}`}
+                          aria-expanded={false}
                           className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                         >
                           <MoreHorizontal className="size-4" />

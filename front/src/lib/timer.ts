@@ -6,8 +6,6 @@ type Task = {
   lastRun: number;
 };
 
-// The Timer: widget instances register their refresh rate here instead of
-// each running its own interval. A single tick loop checks who is due.
 class Timer {
   private tasks = new Map<string, Task>();
   private handle: ReturnType<typeof setInterval> | null = null;
@@ -46,7 +44,6 @@ class Timer {
 
 export const timer = new Timer();
 
-/** Registers `callback` to run every `refreshRateSeconds` while mounted. */
 export function useTimer(id: string, refreshRateSeconds: number, callback: () => void) {
   const callbackRef = useRef(callback);
   callbackRef.current = callback;
