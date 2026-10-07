@@ -16,7 +16,6 @@ JWT_ALGORITHM = "HS256"
 password_hasher = PasswordHash.recommended()
 bearer_scheme = HTTPBearer(auto_error=False)
 
-
 def create_access_token(user_id: str) -> str:
     return jwt.encode(
         {
@@ -26,7 +25,6 @@ def create_access_token(user_id: str) -> str:
         settings.jwt_secret,
         algorithm=JWT_ALGORITHM,
     )
-
 
 async def get_current_user(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
@@ -60,6 +58,5 @@ async def get_current_user(
         raise unauthorized
 
     return user
-
 
 CurrentUser = Annotated[dict, Depends(get_current_user)]

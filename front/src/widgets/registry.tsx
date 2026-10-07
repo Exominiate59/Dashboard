@@ -1,6 +1,15 @@
 import {
+  ArrowLeftRight,
+  Braces,
+  CalendarRange,
   CalendarDays,
+  ChartLine,
   CloudSun,
+  Coins,
+  CircleDollarSign,
+  GitBranch,
+  GitCommitHorizontal,
+  GitPullRequest,
   Gamepad2,
   Star,
   Swords,
@@ -9,6 +18,8 @@ import {
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 
+import GithubWidget from './GithubWidget';
+import MarketWidget from './MarketWidget';
 import RiotWidget from './RiotWidget';
 import WeatherWidget from './WeatherWidget';
 import type { WidgetInstanceProps } from './types';
@@ -106,6 +117,126 @@ export const SERVICES: ServiceMeta[] = [
         component: (props) => (
           <RiotWidget
             mode="mastery"
+            {...props}
+          />
+        ),
+      },
+    ],
+  },
+  {
+    id: 'market',
+    icon: CircleDollarSign,
+    title: 'Crypto & devises',
+    description: 'Cours des cryptomonnaies, historique et taux de change.',
+    widgetTypes: [
+      {
+        key: 'crypto_price',
+        label: 'Cours d’une crypto',
+        icon: Coins,
+        width: 3,
+        height: 4,
+        component: (props) => (
+          <MarketWidget
+            mode="price"
+            {...props}
+          />
+        ),
+      },
+      {
+        key: 'price_history',
+        label: 'Historique des prix',
+        icon: ChartLine,
+        width: 6,
+        height: 5,
+        component: (props) => (
+          <MarketWidget
+            mode="history"
+            {...props}
+          />
+        ),
+      },
+      {
+        key: 'exchange_rate',
+        label: 'Taux de change',
+        icon: ArrowLeftRight,
+        width: 3,
+        height: 4,
+        component: (props) => (
+          <MarketWidget
+            mode="rate"
+            {...props}
+          />
+        ),
+      },
+    ],
+  },
+  {
+    id: 'github',
+    icon: GitBranch,
+    title: 'GitHub',
+    description: 'Dépôts, commits, contributions, langages et pull requests.',
+    widgetTypes: [
+      {
+        key: 'repositories',
+        label: 'Dépôts',
+        icon: Star,
+        width: 4,
+        height: 5,
+        component: (props) => (
+          <GithubWidget
+            mode="repositories"
+            {...props}
+          />
+        ),
+      },
+      {
+        key: 'repo_commits',
+        label: 'Commits d’un dépôt',
+        icon: GitCommitHorizontal,
+        width: 6,
+        height: 5,
+        component: (props) => (
+          <GithubWidget
+            mode="commits"
+            {...props}
+          />
+        ),
+      },
+      {
+        key: 'contributions',
+        label: 'Contributions',
+        icon: CalendarRange,
+        width: 6,
+        height: 4,
+        component: (props) => (
+          <GithubWidget
+            mode="contributions"
+            {...props}
+          />
+        ),
+      },
+      {
+        key: 'languages',
+        label: 'Langages',
+        icon: Braces,
+        width: 3,
+        height: 5,
+        component: (props) => (
+          <GithubWidget
+            mode="languages"
+            {...props}
+          />
+        ),
+      },
+      {
+        key: 'pull_requests',
+        label: 'Pull requests',
+        icon: GitPullRequest,
+        width: 4,
+        height: 5,
+        component: (props) => (
+          <GithubWidget
+            mode="pulls"
             {...props}
           />
         ),
