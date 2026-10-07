@@ -6,7 +6,6 @@ from app.db.mongo import get_database
 
 router = APIRouter()
 
-
 @router.get("/api/health")
 async def health():
     try:

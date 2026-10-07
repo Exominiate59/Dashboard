@@ -14,7 +14,6 @@ from app.services.registry import validate_config
 
 router = APIRouter(prefix="/api/widget-instances", tags=["Widgets"])
 
-
 def _serialize(document: dict) -> WidgetInstanceResponse:
     return WidgetInstanceResponse(
         id=str(document["_id"]),
@@ -24,7 +23,6 @@ def _serialize(document: dict) -> WidgetInstanceResponse:
         refresh_rate=document["refresh_rate"],
         position=document["position"],
     )
-
 
 async def _get_owned_instance(user_id: ObjectId, instance_id: str) -> dict:
     try:
@@ -39,7 +37,6 @@ async def _get_owned_instance(user_id: ObjectId, instance_id: str) -> dict:
         raise HTTPException(404, "Widget introuvable.")
     return instance
 
-
 @router.get("", response_model=list[WidgetInstanceResponse])
 async def list_instances(user: CurrentUser) -> list[WidgetInstanceResponse]:
     cursor = (
@@ -48,7 +45,6 @@ async def list_instances(user: CurrentUser) -> list[WidgetInstanceResponse]:
         .sort("position", 1)
     )
     return [_serialize(document) async for document in cursor]
-
 
 @router.post("", status_code=201, response_model=WidgetInstanceResponse)
 async def create_instance(
@@ -78,7 +74,6 @@ async def create_instance(
     document["_id"] = result.inserted_id
     return _serialize(document)
 
-
 @router.patch("/{instance_id}", response_model=WidgetInstanceResponse)
 async def update_instance(
     instance_id: str, payload: WidgetInstanceUpdate, user: CurrentUser
@@ -103,12 +98,10 @@ async def update_instance(
 
     return _serialize(instance)
 
-
 @router.delete("/{instance_id}", status_code=204)
 async def delete_instance(instance_id: str, user: CurrentUser) -> None:
     instance = await _get_owned_instance(user["_id"], instance_id)
     await get_database().widget_instances.delete_one({"_id": instance["_id"]})
-
 
 @router.post("/reorder", response_model=list[WidgetInstanceResponse])
 async def reorder_instances(

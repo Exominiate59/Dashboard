@@ -3,12 +3,10 @@ from app.services.definitions import ServiceDefinition, WidgetDefinition
 from app.services.github.definition import SERVICE as GITHUB_SERVICE
 from app.services.market.definition import SERVICE as MARKET_SERVICE
 from app.services.riot.definition import SERVICE as RIOT_SERVICE
-from app.services.steam.definition import SERVICE as STEAM_SERVICE
 from app.services.weather.definition import SERVICE as WEATHER_SERVICE
 
 SERVICES: list[ServiceDefinition] = [
     WEATHER_SERVICE,
-    STEAM_SERVICE,
     DEEZER_SERVICE,
     RIOT_SERVICE,
     MARKET_SERVICE,

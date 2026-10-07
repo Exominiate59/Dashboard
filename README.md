@@ -1,6 +1,6 @@
 # Dashboard
 
-Dashboard personnalisable : trois services (météo, Steam, Deezer) et leurs widgets configurables.
+Dashboard personnalisable : chaque utilisateur compose sa page avec les widgets des services météo, Deezer, League of Legends et marché.
 
 ## Technologies
 
@@ -9,20 +9,67 @@ Dashboard personnalisable : trois services (météo, Steam, Deezer) et leurs wid
 - MongoDB 8.
 - Docker Compose.
 
-## Lancer avec Docker
+## Installer Docker
+
+### macOS
+
+Avec Homebrew :
+
+```sh
+brew install --cask docker
+```
+
+Sans Homebrew : télécharger Docker Desktop sur https://www.docker.com/products/docker-desktop, ouvrir le `.dmg`, glisser Docker dans Applications, puis lancer l'application une fois pour terminer l'installation.
+
+OrbStack est une alternative plus légère : https://orbstack.dev. Un seul des deux doit tourner à la fois.
+
+### Linux (Ubuntu, Debian)
+
+```sh
+curl -fsSL https://get.docker.com | sh
+```
+
+```sh
+sudo usermod -aG docker $USER
+```
+
+Fermer la session puis la rouvrir pour appliquer le groupe.
+
+### Windows
+
+Télécharger Docker Desktop sur https://www.docker.com/products/docker-desktop, l'installer, et activer WSL 2 si l'installateur le demande.
+
+### Vérifier l'installation
+
+```sh
+docker --version
+```
+
+```sh
+docker compose version
+```
+
+Les deux commandes doivent afficher un numéro de version. Docker doit être démarré avant de lancer le projet.
+
+## Lancer le projet
 
 ```sh
 cp .env.example .env
 ```
 
-Remplir `JWT_SECRET` dans `.env` :
+Générer une valeur et la coller après `JWT_SECRET=` dans `.env` :
 
 ```sh
 python3 -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
+`RIOT_API_KEY` est nécessaire pour les widgets League of Legends. La clé de développement se récupère sur https://developer.riotgames.com et expire toutes les 24 heures. Les autres services fonctionnent sans clé.
+
 ```sh
 docker compose build
+```
+
+```sh
 docker compose up -d
 ```
 
@@ -30,6 +77,18 @@ docker compose up -d
 - API (documentation) : http://localhost:8080/docs
 - Services : http://localhost:8080/about.json
 - État du back et de MongoDB : http://localhost:8080/api/health
+
+Arrêter :
+
+```sh
+docker compose down
+```
+
+Après l'ajout d'une dépendance npm, reconstruire le conteneur du front avec son `node_modules` :
+
+```sh
+docker compose up -d --build -V frontend
+```
 
 ## Développement local
 
@@ -46,7 +105,7 @@ cd back
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
-cp .env.example .env   # puis remplir JWT_SECRET
+cp .env.example .env
 uvicorn app.main:app --reload --port 8080
 ```
 
@@ -60,11 +119,19 @@ npm run dev
 
 ## Organisation du back
 
-- `app/api/routes/` : routes HTTP (`about.py`, `auth.py`, `health.py`).
+- `app/api/routes/` : routes HTTP (`about.py`, `auth.py`, `health.py`, `weather.py`, `deezer.py`, `riot.py`, `market.py`, `widget_instances.py`).
 - `app/core/` : configuration et sécurité (token JWT).
 - `app/db/` : connexion MongoDB.
 - `app/models/` : modèles Pydantic.
-- `app/services/<service>/` : définition des widgets de chaque service, déclarés dans `registry.py`.
+- `app/services/<service>/` : client HTTP et définition des widgets, déclarés dans `registry.py`.
+
+## Organisation du front
+
+- `src/pages/` : pages Login, Register et Dashboard.
+- `src/widgets/` : un composant par service, et `registry.tsx` qui associe chaque widget déclaré par le back à son composant et à sa largeur dans la grille.
+- `src/api/` : un module par service, plus `client.ts` qui ajoute le token aux requêtes.
+- `src/lib/timer.ts` : un intervalle unique qui rafraîchit chaque widget selon sa fréquence.
+- `src/lib/theme.ts` : thème clair ou sombre, retenu dans le navigateur.
 
 ## Authentification
 
@@ -74,12 +141,23 @@ npm run dev
 
 Pour protéger une route, ajouter le paramètre `user: CurrentUser` (depuis `app.core.security`).
 
+## Widgets
+
+- `GET /api/widget-instances` : widgets de l'utilisateur connecté, triés par position.
+- `POST /api/widget-instances` : ajoute un widget (`service`, `widget`, `config`, `refresh_rate`).
+- `PATCH /api/widget-instances/{id}` : modifie la configuration ou la fréquence de rafraîchissement.
+- `DELETE /api/widget-instances/{id}` : supprime le widget.
+- `POST /api/widget-instances/reorder` : enregistre l'ordre après un glisser-déposer (`ids`).
+
+Toutes ces routes exigent le token et filtrent sur l'utilisateur : un widget appartenant à quelqu'un d'autre renvoie 404.
+
 ## Météo
 
 - `GET /api/weather/locations?q=Lille` : recherche des villes et renvoie les propositions.
-- `GET /api/weather/current?city=Lille&location_id=2998324&units=celsius` : récupère la météo de la ville sélectionnée.
+- `GET /api/weather/current?city=Lille&location_id=2998324&units=celsius` : météo de la ville sélectionnée.
+- `GET /api/weather/forecast?city=Lille&days=5&units=celsius` : prévisions sur 1 à 7 jours.
 
-Le widget permet de choisir une ville, d'afficher sa météo, puis de rouvrir les paramètres au clic.
+Données Open-Meteo, sans clé. La couleur de la carte suit le code météo WMO : ambre pour un ciel clair, bleu pour un ciel nuageux, gris pour le brouillard, bleu profond pour la pluie, cyan pour la neige, violet pour l'orage.
 
 Le fonctionnement détaillé est expliqué dans [la documentation météo](docs/meteo.md).
 
@@ -94,12 +172,15 @@ API publique de Deezer, sans clé ni compte. Chaque réponse contient `fetched_a
 
 Widgets déclarés : `top_tracks` (`playlist_id`, `limit`), `chart` (`kind`, `limit`), `artist_top` (`artist`, `limit`).
 
-## Vérifications
+## League of Legends
 
-```sh
-cd back && .venv/bin/ruff check app
-cd front && npm run build && npm run lint
-```
+Données Riot Games, clé obligatoire dans `RIOT_API_KEY`. Les noms de champions et les images proviennent de Data Dragon, sans clé.
+
+- `GET /api/riot/rank?riot_id=Pseudo%23TAG&region=euw1` : classements Solo/Duo et Flex.
+- `GET /api/riot/matches?riot_id=Pseudo%23TAG&region=euw1&count=5` : derniers matchs.
+- `GET /api/riot/mastery?riot_id=Pseudo%23TAG&region=euw1&count=5` : champions les plus maîtrisés.
+
+La carte reprend la couleur du palier : brun pour Bronze, argent pour Silver, doré pour Gold, et ainsi de suite jusqu'à Challenger.
 
 ## Marché
 
@@ -111,6 +192,8 @@ Cryptomonnaies via l'API publique de Binance (données de marché) et taux de ch
 - `GET /api/market/exchange-rate?base=EUR&target=USD` : taux de change, taux précédent et variation (mis à jour une fois par jour ouvré).
 
 Widgets déclarés : `crypto_price` (`symbol`, `currency`), `price_history` (`symbol`, `currency`, `range`), `exchange_rate` (`base`, `target`).
+
+La carte passe au vert quand la variation est positive, au rouge quand elle est négative.
 
 Les cryptos sont cotées 24 h/24 : leur prix change à chaque rafraîchissement, ce qui permet de vérifier le Timer. Les actions ne sont pas proposées : les API gratuites sans clé (Yahoo Finance, Stooq) bloquent les requêtes serveur.
 
@@ -150,3 +233,23 @@ Erreurs : `403` compte non connecté ou accès expiré, `404` dépôt introuvabl
 Widgets déclarés : `repositories` (`limit`, `sort`), `repo_commits` (`repo`, `limit`), `contributions` (`weeks`), `languages` (`limit`), `pull_requests` (`state`, `limit`).
 
 Les réponses sont mises en cache 60 s par utilisateur, pour ménager la limite de 5000 requêtes par heure du jeton.
+
+## Accessibilité
+
+- Lien d'évitement « Aller au contenu » au premier appui sur Tab.
+- Chaque widget se déplace au clavier : atteindre sa poignée avec Tab, puis utiliser les flèches. Le changement de position est annoncé dans une zone `aria-live`.
+- Boutons et champs porteurs d'un libellé explicite, états `aria-pressed`, `aria-expanded` et `aria-current` sur les contrôles concernés.
+- Contour de focus visible sur tous les éléments interactifs, y compris les cartes colorées.
+- Messages d'erreur annoncés avec `role="alert"`, chargements avec `aria-live="polite"`.
+- Thème clair et thème sombre, chacun avec sa propre palette.
+- Animations désactivées quand le système demande une réduction des mouvements.
+
+## Vérifications
+
+```sh
+cd back && .venv/bin/ruff check app
+```
+
+```sh
+cd front && npm run build && npm run lint
+```
