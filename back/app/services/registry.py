@@ -1,4 +1,3 @@
-from app.services.deezer.definition import SERVICE as DEEZER_SERVICE
 from app.services.definitions import ServiceDefinition, WidgetDefinition
 from app.services.github.definition import SERVICE as GITHUB_SERVICE
 from app.services.market.definition import SERVICE as MARKET_SERVICE
@@ -7,7 +6,6 @@ from app.services.weather.definition import SERVICE as WEATHER_SERVICE
 
 SERVICES: list[ServiceDefinition] = [
     WEATHER_SERVICE,
-    DEEZER_SERVICE,
     RIOT_SERVICE,
     MARKET_SERVICE,
     GITHUB_SERVICE,

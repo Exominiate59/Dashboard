@@ -1,6 +1,19 @@
 # Dashboard
 
-Dashboard personnalisable : chaque utilisateur compose sa page avec les widgets des services météo, Deezer, League of Legends et marché.
+Dashboard personnalisable : chaque utilisateur compose sa page avec les widgets de ses services (météo, League of Legends, marché, GitHub), les configure et les réorganise. Un Timer unique rafraîchit chaque widget selon sa fréquence.
+
+## Services et widgets
+
+| Service | Widgets | Clé ou compte | Détail |
+|---|---|---|---|
+| Météo | `city_temperature`, `forecast` | aucun | [Météo](#météo) |
+| League of Legends | `rank`, `match_history`, `champion_mastery` | clé Riot (`RIOT_API_KEY`) | [League of Legends](#league-of-legends) |
+| Marché | `crypto_price`, `price_history`, `exchange_rate` | aucun | [Marché](#marché) |
+| GitHub | `repositories`, `repo_commits`, `contributions`, `languages`, `pull_requests` | **compte GitHub lié en OAuth 2.0** | [GitHub](#github) |
+
+13 widgets utilisables dans le front, tous configurables. `GET /about.json` expose les services et leurs paramètres.
+
+Services envisagés mais non réalisés : voir [Limites connues](#limites-connues).
 
 ## Technologies
 
@@ -63,7 +76,11 @@ Générer une valeur et la coller après `JWT_SECRET=` dans `.env` :
 python3 -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-`RIOT_API_KEY` est nécessaire pour les widgets League of Legends. La clé de développement se récupère sur https://developer.riotgames.com et expire toutes les 24 heures. Les autres services fonctionnent sans clé.
+`RIOT_API_KEY` est nécessaire pour les widgets League of Legends, à récupérer sur https://developer.riotgames.com. Une clé *Development* expire toutes les 24 heures ; une clé *Personal* (produit enregistré et approuvé sur le portail, usage privé) n'a pas d'expiration indiquée par Riot. Météo et Marché fonctionnent sans clé.
+
+Pour le widget GitHub, créer une OAuth App et renseigner `GITHUB_CLIENT_ID` et `GITHUB_CLIENT_SECRET` (voir [GitHub](#github)). Sans eux, le reste du dashboard fonctionne et la connexion GitHub répond `503`.
+
+Les variables sont lues à la création du conteneur : après avoir modifié `.env`, recréer le back avec `docker compose up -d --force-recreate backend`.
 
 ```sh
 docker compose build
@@ -119,11 +136,12 @@ npm run dev
 
 ## Organisation du back
 
-- `app/api/routes/` : routes HTTP (`about.py`, `auth.py`, `health.py`, `weather.py`, `deezer.py`, `riot.py`, `market.py`, `widget_instances.py`).
-- `app/core/` : configuration et sécurité (token JWT).
+- `app/api/routes/` : routes HTTP (`about.py`, `auth.py`, `health.py`, `weather.py`, `riot.py`, `market.py`, `github.py`, `widget_instances.py`).
+- `app/core/` : configuration, sécurité (token JWT), chiffrement des jetons tiers (`crypto.py`), `state` OAuth signé (`oauth_state.py`) et cache court (`cache.py`).
 - `app/db/` : connexion MongoDB.
 - `app/models/` : modèles Pydantic.
 - `app/services/<service>/` : client HTTP et définition des widgets, déclarés dans `registry.py`.
+- `app/services/accounts.py` : comptes tiers liés à un utilisateur (collection `service_accounts`, jetons chiffrés).
 
 ## Organisation du front
 
@@ -151,26 +169,19 @@ Pour protéger une route, ajouter le paramètre `user: CurrentUser` (depuis `app
 
 Toutes ces routes exigent le token et filtrent sur l'utilisateur : un widget appartenant à quelqu'un d'autre renvoie 404.
 
+`config` n'accepte que les paramètres déclarés par le widget dans `/about.json`. `refresh_rate` est en secondes (300 par défaut, de 10 à 86 400).
+
 ## Météo
 
 - `GET /api/weather/locations?q=Lille` : recherche des villes et renvoie les propositions.
 - `GET /api/weather/current?city=Lille&location_id=2998324&units=celsius` : météo de la ville sélectionnée.
 - `GET /api/weather/forecast?city=Lille&days=5&units=celsius` : prévisions sur 1 à 7 jours.
 
+Widgets déclarés : `city_temperature` (`city`, `units`), `forecast` (`city`, `days`, `units`).
+
 Données Open-Meteo, sans clé. La couleur de la carte suit le code météo WMO : ambre pour un ciel clair, bleu pour un ciel nuageux, gris pour le brouillard, bleu profond pour la pluie, cyan pour la neige, violet pour l'orage.
 
 Le fonctionnement détaillé est expliqué dans [la documentation météo](docs/meteo.md).
-
-## Deezer
-
-API publique de Deezer, sans clé ni compte. Chaque réponse contient `fetched_at` (heure serveur de la récupération).
-
-- `GET /api/deezer/artists?q=daft` : recherche d'artistes (propositions pour la saisie).
-- `GET /api/deezer/playlist?playlist_id=3155776842&limit=10` : titres d'une playlist. `playlist_id` accepte un identifiant ou un lien Deezer complet.
-- `GET /api/deezer/artist-top?artist=daft punk&limit=10` : titres les plus populaires d'un artiste.
-- `GET /api/deezer/chart?kind=tracks|albums|artists&limit=10` : classement mondial.
-
-Widgets déclarés : `top_tracks` (`playlist_id`, `limit`), `chart` (`kind`, `limit`), `artist_top` (`artist`, `limit`).
 
 ## League of Legends
 
@@ -179,6 +190,10 @@ Données Riot Games, clé obligatoire dans `RIOT_API_KEY`. Les noms de champions
 - `GET /api/riot/rank?riot_id=Pseudo%23TAG&region=euw1` : classements Solo/Duo et Flex.
 - `GET /api/riot/matches?riot_id=Pseudo%23TAG&region=euw1&count=5` : derniers matchs.
 - `GET /api/riot/mastery?riot_id=Pseudo%23TAG&region=euw1&count=5` : champions les plus maîtrisés.
+
+Widgets déclarés : `rank` (`riot_id`, `region`), `match_history` (`riot_id`, `region`, `count`), `champion_mastery` (`riot_id`, `region`, `count`).
+
+Le joueur est identifié par son Riot ID saisi dans le widget : aucun compte Riot n'est lié (voir [Limites connues](#limites-connues)).
 
 La carte reprend la couleur du palier : brun pour Bronze, argent pour Silver, doré pour Gold, et ainsi de suite jusqu'à Challenger.
 
@@ -205,7 +220,7 @@ Connexion OAuth 2.0 : l'utilisateur lie son compte GitHub à son compte du Dashb
 
 1. Créer une OAuth App sur https://github.com/settings/developers (« New OAuth App ») avec `Homepage URL` = `http://localhost:3000` et `Authorization callback URL` = `http://localhost:8080/api/github/oauth/callback`.
 2. Générer un secret (« Generate a new client secret ») et renseigner dans le `.env` (jamais dans `.env.example`) : `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, et si besoin `GITHUB_REDIRECT_URI` / `FRONTEND_URL`.
-3. `docker compose up -d --build backend` (la dépendance `cryptography` est nouvelle).
+3. `docker compose up -d --build backend` (reconstruit l'image avec la dépendance `cryptography`, utilisée pour chiffrer les jetons), puis `docker compose up -d --force-recreate backend` après toute modification de `.env`.
 
 Tout compte GitHub peut se connecter, sans limite de comptes.
 
@@ -233,6 +248,15 @@ Erreurs : `403` compte non connecté ou accès expiré, `404` dépôt introuvabl
 Widgets déclarés : `repositories` (`limit`, `sort`), `repo_commits` (`repo`, `limit`), `contributions` (`weeks`), `languages` (`limit`), `pull_requests` (`state`, `limit`).
 
 Les réponses sont mises en cache 60 s par utilisateur, pour ménager la limite de 5000 requêtes par heure du jeton.
+
+## Limites connues
+
+- **OAuth 2.0 : GitHub uniquement.** C'est le seul service avec compte lié. Les autres lisent des données publiques, sans compte.
+- **Deezer, abandonné.** Deezer n'accepte plus la création d'applications : aucun OAuth possible, le service a été retiré.
+- **Strava, abandonné.** L'API est réservée aux abonnés.
+- **Steam, non réalisé.** Steam utilise OpenID 2.0, pas OAuth 2.0.
+- **Riot : pas d'OAuth.** Le Riot Sign On (OAuth) est réservé aux applications avec une clé de production approuvée par Riot ; le widget lit donc le Riot ID saisi.
+- **Marché : pas d'actions.** Les API gratuites sans clé bloquent les requêtes serveur.
 
 ## Accessibilité
 
