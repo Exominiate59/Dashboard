@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState, type CSSProperties } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   GripVertical,
   LoaderCircle,
@@ -54,6 +54,8 @@ export default function Dashboard() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [settingsId, setSettingsId] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState('');
+  const [githubNotice, setGithubNotice] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
   const moveHintId = useId();
 
   const [dragId, setDragId] = useState<string | null>(null);
@@ -62,6 +64,21 @@ export default function Dashboard() {
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
+
+  useEffect(() => {
+    const status = searchParams.get('github');
+    if (!status) return;
+
+    setGithubNotice(
+      status === 'connected'
+        ? 'Compte GitHub connecté. Vos widgets GitHub affichent maintenant vos données.'
+        : status === 'denied'
+          ? 'Connexion GitHub refusée. Les widgets GitHub restent vides.'
+          : "La connexion GitHub a échoué. Vérifiez la configuration du serveur.",
+    );
+    searchParams.delete('github');
+    setSearchParams(searchParams, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   useEffect(() => {
     if (!username) return;
@@ -419,6 +436,23 @@ export default function Dashboard() {
                 </p>
               )}
             </div>
+          )}
+
+          {githubNotice && (
+            <p
+              role="status"
+              className="mt-6 flex items-start justify-between gap-3 rounded-lg border border-border bg-card p-3 text-sm"
+            >
+              {githubNotice}
+              <button
+                type="button"
+                onClick={() => setGithubNotice('')}
+                aria-label="Fermer le message"
+                className="shrink-0 rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <X className="size-4" />
+              </button>
+            </p>
           )}
 
           {isLoading && (
