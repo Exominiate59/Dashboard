@@ -1,5 +1,6 @@
 from app.services.deezer.definition import SERVICE as DEEZER_SERVICE
 from app.services.definitions import ServiceDefinition, WidgetDefinition
+from app.services.github.definition import SERVICE as GITHUB_SERVICE
 from app.services.market.definition import SERVICE as MARKET_SERVICE
 from app.services.riot.definition import SERVICE as RIOT_SERVICE
 from app.services.steam.definition import SERVICE as STEAM_SERVICE
@@ -11,6 +12,7 @@ SERVICES: list[ServiceDefinition] = [
     DEEZER_SERVICE,
     RIOT_SERVICE,
     MARKET_SERVICE,
+    GITHUB_SERVICE,
 ]
 
 
@@ -28,7 +30,9 @@ def find_widget(service_name: str, widget_name: str) -> WidgetDefinition | None:
     return None
 
 
-def validate_config(service_name: str, widget_name: str, config: dict[str, str]) -> None:
+def validate_config(
+    service_name: str, widget_name: str, config: dict[str, str]
+) -> None:
     widget = find_widget(service_name, widget_name)
     if widget is None:
         raise ValueError(f"Unknown widget: {service_name}/{widget_name}")
