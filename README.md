@@ -197,6 +197,43 @@ La carte passe au vert quand la variation est positive, au rouge quand elle est 
 
 Les cryptos sont cotées 24 h/24 : leur prix change à chaque rafraîchissement, ce qui permet de vérifier le Timer. Les actions ne sont pas proposées : les API gratuites sans clé (Yahoo Finance, Stooq) bloquent les requêtes serveur.
 
+## GitHub
+
+Connexion OAuth 2.0 : l'utilisateur lie son compte GitHub à son compte du Dashboard, puis les widgets affichent ses propres données publiques (scope `read:user`).
+
+### Configuration
+
+1. Créer une OAuth App sur https://github.com/settings/developers (« New OAuth App ») avec `Homepage URL` = `http://localhost:3000` et `Authorization callback URL` = `http://localhost:8080/api/github/oauth/callback`.
+2. Générer un secret (« Generate a new client secret ») et renseigner dans le `.env` (jamais dans `.env.example`) : `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, et si besoin `GITHUB_REDIRECT_URI` / `FRONTEND_URL`.
+3. `docker compose up -d --build backend` (la dépendance `cryptography` est nouvelle).
+
+Tout compte GitHub peut se connecter, sans limite de comptes.
+
+### Flux
+
+1. Le front appelle `GET /api/github/oauth/login` (avec le token du Dashboard) et redirige le navigateur vers `authorize_url`.
+2. GitHub renvoie vers `GET /api/github/oauth/callback`. Le paramètre `state` est un JWT signé de 10 minutes, lié à l'utilisateur et distinct du token de connexion.
+3. Le back échange le code, stocke le jeton **chiffré** (Fernet, clé dérivée de `JWT_SECRET`) et redirige vers `FRONTEND_URL/dashboard?github=connected` (ou `denied`, `error`).
+
+Les jetons des OAuth Apps GitHub n'expirent pas : si GitHub répond `401` (accès révoqué depuis les paramètres GitHub), le compte est délié et les routes répondent `403`.
+
+### Routes
+
+- `GET /api/github/oauth/login` : renvoie `authorize_url` (`503` si l'application GitHub n'est pas configurée).
+- `GET /api/github/connection` : `connected`, `login`, `name`, `picture`, `connected_at`.
+- `DELETE /api/github/connection` : révoque l'autorisation chez GitHub et supprime le jeton.
+- `GET /api/github/repositories?limit=5&sort=pushed|stars` : dépôts publics du compte.
+- `GET /api/github/commits?repo=owner/name&limit=5` : derniers commits d'un dépôt public.
+- `GET /api/github/contributions?weeks=12` : contributions par semaine (`weeks` de 1 à 52).
+- `GET /api/github/languages?limit=5` : langages les plus utilisés (par dépôt, forks exclus).
+- `GET /api/github/pull-requests?state=open|closed|merged&limit=5` : pull requests ouvertes par le compte.
+
+Erreurs : `403` compte non connecté ou accès expiré, `404` dépôt introuvable ou privé, `429` limite de requêtes GitHub atteinte, `502` GitHub indisponible.
+
+Widgets déclarés : `repositories` (`limit`, `sort`), `repo_commits` (`repo`, `limit`), `contributions` (`weeks`), `languages` (`limit`), `pull_requests` (`state`, `limit`).
+
+Les réponses sont mises en cache 60 s par utilisateur, pour ménager la limite de 5000 requêtes par heure du jeton.
+
 ## Accessibilité
 
 - Lien d'évitement « Aller au contenu » au premier appui sur Tab.
