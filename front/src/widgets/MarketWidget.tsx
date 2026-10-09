@@ -189,7 +189,7 @@ export default function MarketWidget({
           {mode === 'price' && quote && (
             <>
               <span className="text-2xl font-semibold">{quote.symbol}</span>
-              <span className="mt-1 text-xs text-white/70">{quote.currency}</span>
+              <span className="mt-1 text-xs text-white/90">{quote.currency}</span>
               <span className="my-4 block text-4xl font-light tracking-tight whitespace-nowrap">
                 {formatPrice(quote.price, quote.currency)}
               </span>
@@ -200,7 +200,7 @@ export default function MarketWidget({
                 />
                 {formatChange(quote.change_percent_24h)} sur 24 h
               </span>
-              <span className="mt-3 flex gap-4 text-xs text-white/70">
+              <span className="mt-3 flex gap-4 text-xs text-white/90">
                 <span>Haut {formatPrice(quote.high_24h, quote.currency)}</span>
                 <span>Bas {formatPrice(quote.low_24h, quote.currency)}</span>
               </span>
@@ -210,7 +210,7 @@ export default function MarketWidget({
           {mode === 'history' && history && (
             <>
               <span className="text-2xl font-semibold">{history.symbol}</span>
-              <span className="mt-1 text-xs text-white/70">
+              <span className="mt-1 text-xs text-white/90">
                 {RANGES.find((option) => option.value === history.range)?.label ??
                   history.range}
               </span>
@@ -241,7 +241,7 @@ export default function MarketWidget({
                 />
                 {formatChange(history.change_percent)}
               </span>
-              <span className="mt-2 flex gap-4 text-xs text-white/70">
+              <span className="mt-2 flex gap-4 text-xs text-white/90">
                 <span>Haut {formatPrice(history.high, history.currency)}</span>
                 <span>Bas {formatPrice(history.low, history.currency)}</span>
               </span>
@@ -257,7 +257,7 @@ export default function MarketWidget({
                 {rate.rate.toLocaleString('fr-FR', { maximumFractionDigits: 4 })}{' '}
                 {CURRENCY_SYMBOLS[rate.target] ?? rate.target}
               </span>
-              <span className="text-xs text-white/70">
+              <span className="text-xs text-white/90">
                 1 {rate.base} au {rate.date}
               </span>
               {rate.change_percent !== null && (
@@ -272,7 +272,7 @@ export default function MarketWidget({
             </>
           )}
 
-          <span className="mt-4 text-xs text-white/70">Touchez pour modifier</span>
+          <span className="mt-4 text-xs text-white/90">Touchez pour modifier</span>
         </button>
       </Card>
     );

@@ -384,7 +384,7 @@ export default function Dashboard() {
                   className="size-4"
                 />
                 {service.title}
-                <span className="text-xs tabular-nums opacity-70">
+                <span className="text-xs tabular-nums">
                   {countFor(service.id)}
                 </span>
               </button>

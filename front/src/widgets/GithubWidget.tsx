@@ -268,11 +268,11 @@ export default function GithubWidget({
                       <span className="block truncate text-sm font-medium">
                         {entry.name}
                       </span>
-                      <span className="block truncate text-xs text-white/70">
+                      <span className="block truncate text-xs text-white/90">
                         {entry.language ?? 'Sans langage'} · {formatDate(entry.pushed_at)}
                       </span>
                     </span>
-                    <span className="flex shrink-0 items-center gap-1 text-xs tabular-nums text-white/70">
+                    <span className="flex shrink-0 items-center gap-1 text-xs tabular-nums text-white/90">
                       <Star
                         aria-hidden="true"
                         className="size-3"
@@ -298,11 +298,11 @@ export default function GithubWidget({
                       <span className="block truncate text-sm font-medium">
                         {entry.message.split('\n')[0]}
                       </span>
-                      <span className="block truncate text-xs text-white/70">
+                      <span className="block truncate text-xs text-white/90">
                         {entry.author ?? 'Inconnu'} · {formatDate(entry.date)}
                       </span>
                     </span>
-                    <span className="shrink-0 font-mono text-xs text-white/70">
+                    <span className="shrink-0 font-mono text-xs text-white/90">
                       {entry.sha.slice(0, 7)}
                     </span>
                   </span>
@@ -316,7 +316,7 @@ export default function GithubWidget({
               <span className="text-xl font-semibold">
                 {contributions.total} contribution{contributions.total > 1 ? 's' : ''}
               </span>
-              <span className="mt-1 text-xs text-white/70">
+              <span className="mt-1 text-xs text-white/90">
                 sur {contributions.weeks.length} semaines
               </span>
               <span className="mt-5 flex h-24 w-full items-end gap-1">
@@ -349,7 +349,7 @@ export default function GithubWidget({
                   >
                     <span className="flex items-center justify-between text-sm">
                       <span className="truncate font-medium">{entry.name}</span>
-                      <span className="shrink-0 tabular-nums text-white/70">
+                      <span className="shrink-0 tabular-nums text-white/90">
                         {Math.round(entry.share * 100)} %
                       </span>
                     </span>
@@ -380,11 +380,11 @@ export default function GithubWidget({
                       <span className="block truncate text-sm font-medium">
                         {entry.title}
                       </span>
-                      <span className="block truncate text-xs text-white/70">
+                      <span className="block truncate text-xs text-white/90">
                         {entry.repo} · #{entry.number}
                       </span>
                     </span>
-                    <span className="shrink-0 text-xs tabular-nums text-white/70">
+                    <span className="shrink-0 text-xs tabular-nums text-white/90">
                       {formatDate(entry.created_at)}
                     </span>
                   </span>
@@ -393,7 +393,7 @@ export default function GithubWidget({
             </>
           )}
 
-          <span className="mt-4 text-xs text-white/70">Touchez pour modifier</span>
+          <span className="mt-4 text-xs text-white/90">Touchez pour modifier</span>
         </button>
       </Card>
     );

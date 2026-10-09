@@ -220,10 +220,10 @@ export default function WeatherWidget({
             Prévisions · {forecast.days.length} jours
           </Badge>
           <span className="mt-1 text-2xl font-semibold">{forecast.city}</span>
-          <span className="mt-1 text-xs text-white/70">
+          <span className="mt-1 text-xs text-white/90">
             {[location?.admin1, forecast.country].filter(Boolean).join(', ')}
           </span>
-          <span className="mt-4 text-xs text-white/70">
+          <span className="mt-4 text-xs text-white/90">
             Aujourd’hui compris · min. / max.
           </span>
           <span className="mt-2 w-full divide-y divide-border">
@@ -240,7 +240,7 @@ export default function WeatherWidget({
                       month: 'short',
                     })}
                   </span>
-                  <span className="block text-xs text-white/70">
+                  <span className="block text-xs text-white/90">
                     {describeWeather(day.weather_code)}
                   </span>
                 </span>
@@ -251,7 +251,7 @@ export default function WeatherWidget({
               </span>
             ))}
           </span>
-          <span className="mt-4 text-xs text-white/70">Touchez pour modifier</span>
+          <span className="mt-4 text-xs text-white/90">Touchez pour modifier</span>
         </button>
       </Card>
     );
@@ -274,7 +274,7 @@ export default function WeatherWidget({
           <span className="flex w-full items-start justify-between gap-4">
             <span>
               <span className="block text-2xl font-semibold">{weather.city}</span>
-              <span className="mt-1 block text-sm text-white/70">
+              <span className="mt-1 block text-sm text-white/90">
                 {[location?.admin1, weather.country].filter(Boolean).join(', ')}
               </span>
             </span>
@@ -285,7 +285,7 @@ export default function WeatherWidget({
           <span className="mt-auto block font-medium">
             {describeWeather(weather.weather_code)}
           </span>
-          <span className="mt-3 block text-xs text-white/70">Touchez pour modifier</span>
+          <span className="mt-3 block text-xs text-white/90">Touchez pour modifier</span>
         </button>
       </Card>
     );

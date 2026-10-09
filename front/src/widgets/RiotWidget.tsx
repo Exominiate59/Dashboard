@@ -193,12 +193,12 @@ export default function RiotWidget({
           <span className="block text-2xl font-semibold [overflow-wrap:anywhere]">
             {riotId}
           </span>
-          <span className="mt-1 block text-xs text-white/70">
+          <span className="mt-1 block text-xs text-white/90">
             {RIOT_REGIONS.find((r) => r.value === region)?.label}
           </span>
           <span className="mt-5 flex flex-col gap-3">
             {rank.length === 0 && (
-              <span className="text-sm text-white/70">Non classé.</span>
+              <span className="text-sm text-white/90">Non classé.</span>
             )}
             {rank.map((entry) => (
               <span
@@ -209,17 +209,17 @@ export default function RiotWidget({
                   <span className="block text-sm font-medium">
                     {queueLabel(entry.queue_type)}
                   </span>
-                  <span className="block text-xs text-white/70">
+                  <span className="block text-xs text-white/90">
                     {entry.tier} {entry.rank} · {entry.league_points} LP
                   </span>
                 </span>
-                <span className="shrink-0 text-xs text-white/70">
+                <span className="shrink-0 text-xs text-white/90">
                   {entry.wins}V / {entry.losses}D
                 </span>
               </span>
             ))}
           </span>
-          <span className="mt-4 text-xs text-white/70">Touchez pour modifier</span>
+          <span className="mt-4 text-xs text-white/90">Touchez pour modifier</span>
         </button>
       </Card>
     );
@@ -243,7 +243,7 @@ export default function RiotWidget({
               <span className="block text-2xl font-semibold [overflow-wrap:anywhere]">
                 {riotId}
               </span>
-              <span className="mt-1 block text-xs text-white/70">
+              <span className="mt-1 block text-xs text-white/90">
                 {RIOT_REGIONS.find((r) => r.value === region)?.label}
               </span>
             </div>
@@ -261,7 +261,7 @@ export default function RiotWidget({
             </button>
           </div>
           {matches.length === 0 && (
-            <span className="mt-4 text-sm text-white/70">Aucun match récent.</span>
+            <span className="mt-4 text-sm text-white/90">Aucun match récent.</span>
           )}
           <ul className="mt-4 w-full divide-y divide-border">
             {matches.map((match) => {
@@ -278,7 +278,7 @@ export default function RiotWidget({
                       <span className="block truncate text-sm font-medium">
                         {match.champion}
                       </span>
-                      <span className="block text-xs text-white/70">
+                      <span className="block text-xs text-white/90">
                         {match.kills}/{match.deaths}/{match.assists}
                       </span>
                     </span>
@@ -295,13 +295,13 @@ export default function RiotWidget({
                       </Badge>
                       <ChevronDown
                         aria-hidden="true"
-                        className={`size-4 text-white/70 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                        className={`size-4 text-white/90 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
                       />
                     </span>
                   </button>
 
                   {isExpanded && (
-                    <div className="mb-3 rounded-xl bg-black/20 p-3 text-xs text-white/70">
+                    <div className="mb-3 rounded-xl bg-black/20 p-3 text-xs text-white/90">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <span>{match.queue_name}</span>
                         <span aria-hidden="true">·</span>
@@ -321,25 +321,25 @@ export default function RiotWidget({
                           <span className="block text-sm font-semibold text-white">
                             {match.cs}
                           </span>
-                          <span className="text-[0.65rem] text-white/70">CS</span>
+                          <span className="text-[0.65rem] text-white/90">CS</span>
                         </div>
                         <div>
                           <span className="block text-sm font-semibold text-white">
                             {(match.gold_earned / 1000).toFixed(1)}k
                           </span>
-                          <span className="text-[0.65rem] text-white/70">Or</span>
+                          <span className="text-[0.65rem] text-white/90">Or</span>
                         </div>
                         <div>
                           <span className="block text-sm font-semibold text-white">
                             {(match.damage_to_champions / 1000).toFixed(1)}k
                           </span>
-                          <span className="text-[0.65rem] text-white/70">Dégâts</span>
+                          <span className="text-[0.65rem] text-white/90">Dégâts</span>
                         </div>
                         <div>
                           <span className="block text-sm font-semibold text-white">
                             {match.vision_score}
                           </span>
-                          <span className="text-[0.65rem] text-white/70">Vision</span>
+                          <span className="text-[0.65rem] text-white/90">Vision</span>
                         </div>
                       </div>
 
@@ -405,7 +405,7 @@ export default function RiotWidget({
             {riotId}
           </span>
           {mastery.length === 0 && (
-            <span className="mt-4 text-sm text-white/70">Aucune donnée de maîtrise.</span>
+            <span className="mt-4 text-sm text-white/90">Aucune donnée de maîtrise.</span>
           )}
           <span className="mt-4 w-full divide-y divide-border">
             {mastery.map((champion) => (
@@ -417,17 +417,17 @@ export default function RiotWidget({
                   <span className="block text-sm font-medium">
                     {champion.champion_name}
                   </span>
-                  <span className="block text-xs text-white/70">
+                  <span className="block text-xs text-white/90">
                     Niveau {champion.champion_level}
                   </span>
                 </span>
-                <span className="shrink-0 text-xs text-white/70">
+                <span className="shrink-0 text-xs text-white/90">
                   {champion.champion_points.toLocaleString('fr-FR')} pts
                 </span>
               </span>
             ))}
           </span>
-          <span className="mt-4 text-xs text-white/70">Touchez pour modifier</span>
+          <span className="mt-4 text-xs text-white/90">Touchez pour modifier</span>
         </button>
       </Card>
     );
