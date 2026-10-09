@@ -2,6 +2,30 @@
 
 Dashboard personnalisable : chaque utilisateur compose sa page avec les widgets de ses services (météo, League of Legends, marché, GitHub), les configure et les réorganise. Un Timer unique rafraîchit chaque widget selon sa fréquence.
 
+## À quoi sert l'application
+
+Les informations que l'on consulte chaque jour sont éparpillées : la météo sur un site, le
+cours d'une crypto sur un autre, l'activité d'un dépôt GitHub sur un troisième. Ce
+dashboard les rassemble sur une seule page, que chacun compose selon ses besoins.
+
+Chaque utilisateur choisit ses services, ajoute les widgets qui l'intéressent, les
+configure, les réorganise, et décide à quelle fréquence chacun se met à jour.
+
+### Cas d'usage
+
+- **Préparer sa journée.** Un widget météo sur sa ville et les prévisions à cinq jours,
+  rafraîchis toutes les heures.
+- **Suivre un projet de code.** Les derniers commits d'un dépôt, les pull requests
+  ouvertes et les contributions de la semaine, après avoir lié son compte GitHub.
+- **Garder un œil sur un marché.** Le cours d'une cryptomonnaie et son historique, avec un
+  rafraîchissement toutes les 30 secondes, et un taux de change pour un voyage.
+- **Suivre sa progression de joueur.** Son classement League of Legends, ses derniers
+  matchs et ses champions les plus maîtrisés.
+- **Comparer deux configurations.** Deux widgets météo côte à côte, une ville dans chacun,
+  pour comparer d'un coup d'œil.
+- **Administrer la plateforme.** Un compte administrateur consulte la liste des comptes,
+  leur nombre de widgets, et supprime un compte avec toutes ses données.
+
 ## Services et widgets
 
 | Service | Widgets | Clé ou compte | Détail |
@@ -354,6 +378,7 @@ Les réponses sont mises en cache 60 s par utilisateur, pour ménager la limite 
 - **Steam, non réalisé.** Steam utilise OpenID 2.0, pas OAuth 2.0.
 - **Riot : pas d'OAuth.** Le Riot Sign On (OAuth) est réservé aux applications avec une clé de production approuvée par Riot ; le widget lit donc le Riot ID saisi.
 - **Marché : pas d'actions.** Les API gratuites sans clé bloquent les requêtes serveur.
+- **Inscription non confirmée par email.** Le sujet demande que l'utilisateur confirme son inscription avant d'accéder à la plateforme. Les comptes créés via GitHub ou Google sont validés par le fournisseur, mais un compte créé par email et mot de passe est utilisable immédiatement, sans lien de confirmation.
 
 ## Accessibilité
 
@@ -362,8 +387,9 @@ Les réponses sont mises en cache 60 s par utilisateur, pour ménager la limite 
 - Boutons et champs porteurs d'un libellé explicite, états `aria-pressed`, `aria-expanded` et `aria-current` sur les contrôles concernés.
 - Contour de focus visible sur tous les éléments interactifs, y compris les cartes colorées.
 - Messages d'erreur annoncés avec `role="alert"`, chargements avec `aria-live="polite"`.
-- Thème clair et thème sombre, chacun avec sa propre palette.
+- Thème clair et thème sombre, chacun avec sa propre palette. Les contrastes du dashboard ont été mesurés dans les deux thèmes : tous atteignent le niveau AA (4,5:1, ou 3:1 pour les grands titres).
 - Animations désactivées quand le système demande une réduction des mouvements.
+- Responsive vérifié à 375 px et 768 px : aucun débordement horizontal, la grille passe de 12 à 6 puis à 1 colonne, et la barre latérale devient un en-tête avec des pastilles de service.
 
 ## Vérifications
 

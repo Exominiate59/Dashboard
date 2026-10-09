@@ -73,6 +73,45 @@ dans le document.
 Le défaut assumé est l'absence de schéma : c'est le code qui garantit la cohérence, via
 les modèles Pydantic et la fonction `validate_config()` du registre des services.
 
+## Bibliothèques utilisées
+
+Le sujet rappelle de ne pas réinventer la roue : chaque brique ci-dessous remplace du code
+que nous aurions dû écrire et maintenir.
+
+### Front
+
+| Bibliothèque | Rôle | Pourquoi elle plutôt qu'autre chose |
+|---|---|---|
+| `react` + `react-dom` | interface et état des composants | le cœur de la pile choisie |
+| `react-router-dom` | routage `/login`, `/register`, `/dashboard`, `/admin` | la solution de référence, et la seule à gérer simplement les gardes de route |
+| `vite` + `@vitejs/plugin-react` | serveur de développement, build, proxy vers l'API | démarrage instantané et rechargement à chaud, là où Webpack demande de la configuration |
+| `tailwindcss` + `@tailwindcss/vite` | styles | évite un fichier CSS par composant et garantit une échelle d'espacements cohérente |
+| `shadcn` + `radix-ui` | composants Button, Card, Badge, Input, Select | composants accessibles au clavier et pilotés par nos tokens de thème, copiés dans le projet plutôt qu'importés d'une boîte noire |
+| `class-variance-authority`, `cn` | variantes de classes CSS | dépendances de shadcn |
+| `lucide-react` | icônes | jeu d'icônes cohérent, importées une par une donc sans poids inutile |
+| `@fontsource-variable/geist`, `tw-animate-css` | police et animations | police servie avec l'application, sans appel à un CDN externe |
+| `typescript`, `oxlint` | typage et analyse statique | erreurs détectées avant l'exécution ; oxlint est bien plus rapide qu'ESLint |
+
+Aucune bibliothèque de graphiques : la courbe du widget d'historique est un `<polyline>` SVG
+d'une dizaine de lignes. Ajouter Chart.js ou Recharts pour une seule courbe aurait pesé
+plus lourd que le gain.
+
+Aucune bibliothèque de glisser-déposer : l'API HTML5 native suffit pour réordonner les
+widgets, et elle est doublée d'un déplacement au clavier.
+
+### Back
+
+| Bibliothèque | Rôle |
+|---|---|
+| `fastapi` + `uvicorn` | routes HTTP, validation, documentation `/docs` |
+| `pydantic`, `pydantic-settings` | modèles de données et lecture du `.env` |
+| `pymongo` | accès MongoDB en asynchrone |
+| `httpx` | appels aux APIs externes, en asynchrone |
+| `pwdlib[argon2]` | hachage des mots de passe |
+| `PyJWT` | création et vérification des jetons |
+| `cryptography` | chiffrement des jetons OAuth stockés en base |
+| `ruff` | analyse statique et mise en forme |
+
 ## Les trois piles envisagées
 
 | | **Retenue** | Alternative « entreprise » | Alternative « classique web » |
