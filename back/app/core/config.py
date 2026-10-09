@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     google_client_secret: str = ""
     google_redirect_uri: str = "http://localhost:8080/api/auth/oauth/google/callback"
     frontend_url: str = "http://localhost:3000"
+    admin_username: str = "admin"
+    admin_email: str = ""
+    admin_password: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
