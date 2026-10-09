@@ -10,8 +10,8 @@ export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: {
     proxy: {
-      '/api': apiUrl,
-      '/about.json': apiUrl,
+      '/api': { target: apiUrl, changeOrigin: true, xfwd: true },
+      '/about.json': { target: apiUrl, changeOrigin: true, xfwd: true },
     },
   },
 });

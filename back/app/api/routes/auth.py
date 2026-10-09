@@ -57,6 +57,7 @@ async def login(credentials: UserLogin):
         "access_token": create_access_token(str(user["_id"])),
         "token_type": "bearer",
         "username": user["username"],
+        "role": user.get("role", "user"),
     }
 
 
@@ -66,4 +67,5 @@ async def me(user: CurrentUser):
         "id": str(user["_id"]),
         "username": user["username"],
         "email": user.get("email"),
+        "role": user.get("role", "user"),
     }

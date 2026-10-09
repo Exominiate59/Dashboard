@@ -10,6 +10,7 @@ import { saveSession } from '../lib/session';
 type LoginResponse = {
   access_token: string;
   username: string;
+  role?: string;
 };
 
 export default function Login() {
@@ -55,8 +56,8 @@ export default function Login() {
       }
 
       const data = (await response.json()) as LoginResponse;
-      saveSession(data.access_token, data.username);
-      navigate('/dashboard');
+      saveSession(data.access_token, data.username, data.role ?? 'user');
+      navigate(data.role === 'admin' ? '/admin' : '/dashboard');
     } catch {
       setMessage('Impossible de contacter le serveur.');
     } finally {

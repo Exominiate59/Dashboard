@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
@@ -30,9 +32,28 @@ class UserResponse(BaseModel):
     id: str
     username: str
     email: EmailStr | None = None
+    role: str = "user"
 
 
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     username: str
+    role: str = "user"
+
+class AdminUser(BaseModel):
+    id: str
+    username: str
+    email: EmailStr | None = None
+    role: str
+    widgets: int
+    services: list[str]
+
+class AdminRoleUpdate(BaseModel):
+    role: Literal["user", "admin"]
+
+class AdminStats(BaseModel):
+    users: int
+    admins: int
+    widgets: int
+    widgets_by_service: dict[str, int]

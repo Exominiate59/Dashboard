@@ -60,3 +60,18 @@ async def get_current_user(
     return user
 
 CurrentUser = Annotated[dict, Depends(get_current_user)]
+
+ADMIN_ROLE = "admin"
+
+def is_admin(user: dict) -> bool:
+    return user.get("role") == ADMIN_ROLE
+
+async def get_current_admin(user: CurrentUser) -> dict:
+    if not is_admin(user):
+        raise HTTPException(
+            status_code=403,
+            detail="Réservé aux administrateurs.",
+        )
+    return user
+
+CurrentAdmin = Annotated[dict, Depends(get_current_admin)]
