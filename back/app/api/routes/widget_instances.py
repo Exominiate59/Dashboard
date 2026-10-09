@@ -10,6 +10,7 @@ from app.models.widget_instance import (
     WidgetInstanceResponse,
     WidgetInstanceUpdate,
 )
+from app.services import subscriptions
 from app.services.registry import validate_config
 
 router = APIRouter(prefix="/api/widget-instances", tags=["Widgets"])
@@ -54,6 +55,11 @@ async def create_instance(
         validate_config(payload.service, payload.widget, payload.config)
     except ValueError as error:
         raise HTTPException(422, str(error)) from None
+
+    if not await subscriptions.is_subscribed(user["_id"], payload.service):
+        raise HTTPException(
+            403, "Abonnez-vous à ce service avant d'ajouter ses widgets."
+        )
 
     database = get_database()
     last = await database.widget_instances.find_one(

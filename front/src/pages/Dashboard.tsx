@@ -1,7 +1,8 @@
 import { useEffect, useId, useMemo, useState, type CSSProperties } from 'react';
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   GripVertical,
+  Layers,
   LoaderCircle,
   LogOut,
   Moon,
@@ -24,6 +25,7 @@ import {
   updateInstance,
   type WidgetInstance,
 } from '../api/widgetInstances';
+import { listServices, type ServiceSubscription } from '../api/services';
 import { clearSession } from '../lib/session';
 import { applyTheme, getStoredTheme, type Theme } from '../lib/theme';
 import { SERVICES, findWidgetType } from '../widgets/registry';
@@ -45,6 +47,9 @@ export default function Dashboard() {
   const [loadError, setLoadError] = useState('');
   const [theme, setTheme] = useState<Theme>(getStoredTheme);
   const [hidden, setHidden] = useState<Record<string, boolean>>({});
+  const [subscriptions, setSubscriptions] = useState<Record<string, ServiceSubscription>>(
+    {},
+  );
 
   const [addOpen, setAddOpen] = useState(false);
   const [addService, setAddService] = useState(SERVICES[0].id);
@@ -75,7 +80,7 @@ export default function Dashboard() {
         ? 'Compte GitHub connecté. Vos widgets GitHub affichent maintenant vos données.'
         : status === 'denied'
           ? 'Connexion GitHub refusée. Les widgets GitHub restent vides.'
-          : "La connexion GitHub a échoué. Vérifiez la configuration du serveur.",
+          : 'La connexion GitHub a échoué. Vérifiez la configuration du serveur.',
     );
     searchParams.delete('github');
     setSearchParams(searchParams, { replace: true });
@@ -95,6 +100,20 @@ export default function Dashboard() {
       }
     })();
   }, [username]);
+
+  // Which services the user has activated (all of them until the list is loaded).
+  useEffect(() => {
+    if (!username) return;
+    listServices()
+      .then((list) =>
+        setSubscriptions(
+          Object.fromEntries(list.map((service) => [service.name, service])),
+        ),
+      )
+      .catch(() => {});
+  }, [username]);
+
+  const isActive = (serviceId: string) => subscriptions[serviceId]?.subscribed ?? true;
 
   const ordered = useMemo(
     () => [...instances].sort((a, b) => a.position - b.position),
@@ -251,6 +270,17 @@ export default function Dashboard() {
           })}
         </nav>
 
+        <Link
+          to="/services"
+          className="mb-1 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          <Layers
+            aria-hidden="true"
+            className="size-4"
+          />
+          Mes services
+        </Link>
+
         <button
           type="button"
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
@@ -294,6 +324,16 @@ export default function Dashboard() {
         <header className="flex items-center justify-between gap-3 border-b border-border px-5 py-3 lg:hidden">
           <Logo />
           <span className="flex items-center gap-2">
+            <Link
+              to="/services"
+              aria-label="Mes services"
+              className="inline-flex size-8 items-center justify-center rounded-lg border border-border transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <Layers
+                aria-hidden="true"
+                className="size-4"
+              />
+            </Link>
             <Button
               type="button"
               variant="outline"
@@ -301,7 +341,11 @@ export default function Dashboard() {
               aria-label={theme === 'dark' ? 'Thème clair' : 'Thème sombre'}
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
             >
-              {theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+              {theme === 'dark' ? (
+                <Sun aria-hidden="true" />
+              ) : (
+                <Moon aria-hidden="true" />
+              )}
             </Button>
             <Button
               type="button"
@@ -315,6 +359,39 @@ export default function Dashboard() {
           </span>
         </header>
 
+        <nav
+          aria-label="Filtrer les widgets par service"
+          className="flex gap-2 overflow-x-auto border-b border-border px-5 py-3 lg:hidden"
+        >
+          {SERVICES.map((service) => {
+            const isOn = !hidden[service.id];
+            return (
+              <button
+                key={service.id}
+                type="button"
+                onClick={() =>
+                  setHidden((current) => ({ ...current, [service.id]: isOn }))
+                }
+                aria-pressed={isOn}
+                className={`flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-sm whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+                  isOn
+                    ? 'border-transparent bg-accent text-accent-foreground'
+                    : 'border-border text-muted-foreground hover:bg-accent/60'
+                }`}
+              >
+                <service.icon
+                  aria-hidden="true"
+                  className="size-4"
+                />
+                {service.title}
+                <span className="text-xs tabular-nums opacity-70">
+                  {countFor(service.id)}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+
         <main
           id="contenu"
           className="w-full px-5 py-8 sm:px-8"
@@ -323,7 +400,8 @@ export default function Dashboard() {
             id={moveHintId}
             className="sr-only"
           >
-            Utilisez les flèches du clavier pour déplacer ce widget, ou glissez-le à la souris.
+            Utilisez les flèches du clavier pour déplacer ce widget, ou glissez-le à la
+            souris.
           </p>
           <p
             aria-live="polite"
@@ -335,8 +413,8 @@ export default function Dashboard() {
             <div>
               <h1 className="text-3xl font-bold tracking-tight">Bonjour, {username}</h1>
               <p className="mt-1 text-sm text-muted-foreground">
-                {instances.length} widget{instances.length > 1 ? 's' : ''} · glissez la poignée
-                d'un widget pour le déplacer
+                {instances.length} widget{instances.length > 1 ? 's' : ''} · glissez la
+                poignée d'un widget pour le déplacer
               </p>
             </div>
             <Button
@@ -371,6 +449,7 @@ export default function Dashboard() {
                         value={service.id}
                       >
                         {service.title}
+                        {isActive(service.id) ? '' : ' (non activé)'}
                       </option>
                     ))}
                   </NativeSelect>
@@ -412,7 +491,7 @@ export default function Dashboard() {
                 <div className="flex items-end">
                   <Button
                     type="button"
-                    disabled={addLoading}
+                    disabled={addLoading || !isActive(addService)}
                     onClick={() => void handleAddWidget()}
                     className="h-11 w-full"
                   >
@@ -427,6 +506,21 @@ export default function Dashboard() {
                   </Button>
                 </div>
               </div>
+              {!isActive(addService) && (
+                <p
+                  role="status"
+                  className="mt-3 rounded-lg border border-border p-3 text-sm"
+                >
+                  {selectedServiceMeta.title} n'est pas activé pour votre compte.{' '}
+                  <Link
+                    to="/services"
+                    className="text-link"
+                  >
+                    Activez-le dans Mes services
+                  </Link>{' '}
+                  pour ajouter ses widgets.
+                </p>
+              )}
               {addError && (
                 <p
                   role="alert"
@@ -543,7 +637,9 @@ export default function Dashboard() {
                           }
                         }}
                         aria-label={`Déplacer ${widgetType.label}, position ${
-                          visibleInstances.findIndex((entry) => entry.id === instance.id) + 1
+                          visibleInstances.findIndex(
+                            (entry) => entry.id === instance.id,
+                          ) + 1
                         } sur ${visibleInstances.length}`}
                         aria-describedby={moveHintId}
                         className="cursor-grab rounded-full p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:cursor-grabbing"
