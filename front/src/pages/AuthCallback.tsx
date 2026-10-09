@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
-import { saveSession } from '../lib/session';
+import { refreshRole, saveSession } from '../lib/session';
 
 type ExchangeResponse = {
   access_token: string;
@@ -35,7 +35,8 @@ export default function AuthCallback() {
         if (!response.ok) throw new Error('exchange failed');
         const data = (await response.json()) as ExchangeResponse;
         saveSession(data.access_token, data.username);
-        navigate('/dashboard', { replace: true });
+        const role = await refreshRole();
+        navigate(role === 'admin' ? '/admin' : '/dashboard', { replace: true });
       })
       .catch(() => navigate('/login?social=error', { replace: true }));
   }, [navigate, searchParams]);

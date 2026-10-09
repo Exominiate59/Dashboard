@@ -1,7 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 
-import { PublicOnly, RequireAuth } from './components/AuthRoute';
-import { isLoggedIn } from './lib/session';
+import { PublicOnly, RequireAdmin, RequireAuth } from './components/AuthRoute';
+import { isAdmin, isLoggedIn } from './lib/session';
+import Admin from './pages/Admin';
 import AuthCallback from './pages/AuthCallback';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
@@ -16,6 +17,14 @@ export default function App() {
           <RequireAuth>
             <Dashboard />
           </RequireAuth>
+        }
+      />
+      <Route
+        path="/admin"
+        element={
+          <RequireAdmin>
+            <Admin />
+          </RequireAdmin>
         }
       />
       <Route
@@ -42,7 +51,7 @@ export default function App() {
         path="*"
         element={
           <Navigate
-            to={isLoggedIn() ? '/dashboard' : '/login'}
+            to={isLoggedIn() ? (isAdmin() ? '/admin' : '/dashboard') : '/login'}
             replace
           />
         }
