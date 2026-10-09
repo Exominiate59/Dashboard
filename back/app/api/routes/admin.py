@@ -74,6 +74,7 @@ async def delete_user(user_id: str, admin: CurrentAdmin) -> None:
     await database.widget_instances.delete_many({"user_id": object_id})
     await database.service_accounts.delete_many({"user_id": object_id})
     await database.social_identities.delete_many({"user_id": object_id})
+    await database.service_subscriptions.delete_many({"user_id": object_id})
 
 
 @router.get("/stats", response_model=AdminStats)

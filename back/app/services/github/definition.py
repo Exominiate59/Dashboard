@@ -2,6 +2,7 @@ from app.services.definitions import ServiceDefinition, WidgetDefinition, Widget
 
 SERVICE = ServiceDefinition(
     name="github",
+    access="oauth",
     widgets=[
         WidgetDefinition(
             name="repositories",

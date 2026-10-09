@@ -24,7 +24,13 @@ export async function createInstance(
     method: 'POST',
     body: JSON.stringify({ service, widget, config: {}, refresh_rate: refreshRate }),
   });
-  if (!response.ok) throw new Error("Impossible d'ajouter ce widget.");
+  if (!response.ok) {
+    // The back explains why (for example: service not activated).
+    const body = await response.json().catch(() => null);
+    throw new Error(
+      typeof body?.detail === 'string' ? body.detail : "Impossible d'ajouter ce widget.",
+    );
+  }
   return response.json();
 }
 

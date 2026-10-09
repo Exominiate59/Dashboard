@@ -10,10 +10,12 @@ from app.api.routes.github import router as github_router
 from app.api.routes.health import router as health_router
 from app.api.routes.market import router as market_router
 from app.api.routes.riot import router as riot_router
+from app.api.routes.services import router as services_router
 from app.api.routes.social_auth import router as social_auth_router
 from app.api.routes.weather import router as weather_router
 from app.api.routes.widget_instances import router as widget_instances_router
 from app.db.mongo import close_client, get_client, get_database
+from app.services import subscriptions
 from app.services.admin import ensure_admin_account
 
 
@@ -45,6 +47,11 @@ async def lifespan(app: FastAPI):
     await login_codes.create_index("code_hash", unique=True)
     await login_codes.create_index("expires_at", expireAfterSeconds=0)
 
+    await get_database().service_subscriptions.create_index(
+        [("user_id", 1), ("service", 1)], unique=True
+    )
+    await subscriptions.backfill()
+
     await ensure_admin_account()
 
     yield
@@ -69,4 +76,5 @@ app.include_router(weather_router)
 app.include_router(riot_router)
 app.include_router(market_router)
 app.include_router(github_router)
+app.include_router(services_router)
 app.include_router(widget_instances_router)

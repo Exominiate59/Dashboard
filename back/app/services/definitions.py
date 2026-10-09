@@ -25,6 +25,9 @@ class WidgetDefinition:
 class ServiceDefinition:
     name: str
     widgets: list[WidgetDefinition] = field(default_factory=list)
+    # How a user subscribes (kept out of about.json): "free" is available to
+    # everyone, "oauth" needs a linked account, "manual" needs an account identifier.
+    access: str = "free"
 
     def to_dict(self) -> dict:
         return {

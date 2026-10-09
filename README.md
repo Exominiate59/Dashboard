@@ -236,6 +236,26 @@ Sécurité :
 
 Routes : `GET /api/auth/oauth/providers`, `GET /api/auth/oauth/{provider}/start`, `GET /api/auth/oauth/{provider}/callback`, `POST /api/auth/oauth/exchange`.
 
+## Abonnement aux services
+
+Un widget n'est utilisable que si son service est activé pour l'utilisateur. Chaque service a un mode d'abonnement :
+
+| Mode | Services | S'abonner |
+|---|---|---|
+| `free` | météo, marché | rien à faire, disponible dès l'inscription |
+| `oauth` | GitHub | lier son compte via OAuth 2.0 (`GET /api/github/oauth/login`) |
+| `manual` | League of Legends | donner son Riot ID et sa région, vérifiés auprès de Riot |
+
+- `GET /api/services` : les services et l'état de l'utilisateur connecté. Chaque entrée contient `name`, `access`, `subscribed`, `account` (login GitHub, ou Riot ID et région), `subscribed_at`, `subscribe_method` (`none`, `oauth` ou `form`) et `subscribe_url`.
+- `POST /api/services/riot/subscription` avec `{"riot_id": "Pseudo#TAG", "region": "euw1"}` : abonne au service (`404` compte introuvable, `422` région ou Riot ID invalide, `502` clé Riot invalide). Refaire l'appel remplace le compte.
+- `POST /api/services/github/subscription` répond `409` : GitHub se lie par OAuth, le front suit `subscribe_url`.
+- `DELETE /api/services/{name}/subscription` : se désabonne (GitHub : le lien est révoqué chez GitHub). **Les widgets de ce service sont retirés du dashboard** et leur nombre est renvoyé (`removed_widgets`). `400` pour un service `free`.
+- `POST /api/widget-instances` répond `403` si le service n'est pas activé : « Abonnez-vous à ce service avant d'ajouter ses widgets. »
+
+Côté interface, la page `/services` (« Mes services », lien dans le menu du dashboard) liste les services avec leur état : lier le compte GitHub, s'abonner à League of Legends avec son Riot ID et sa région, ou se désabonner après confirmation. Dans « Ajouter un widget », les services non activés sont marqués « (non activé) », le bouton d'ajout est désactivé et un lien mène vers « Mes services ».
+
+Au démarrage, les utilisateurs qui avaient déjà des widgets Riot sont abonnés automatiquement, à partir du Riot ID de ces widgets. `GET /about.json` ne change pas : le mode d'abonnement n'y figure pas.
+
 ## Widgets
 
 - `GET /api/widget-instances` : widgets de l'utilisateur connecté, triés par position.

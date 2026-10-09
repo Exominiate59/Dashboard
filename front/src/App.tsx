@@ -7,6 +7,7 @@ import AuthCallback from './pages/AuthCallback';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import Services from './pages/Services';
 
 export default function App() {
   return (
@@ -25,6 +26,14 @@ export default function App() {
           <RequireAdmin>
             <Admin />
           </RequireAdmin>
+        }
+      />
+      <Route
+        path="/services"
+        element={
+          <RequireAuth>
+            <Services />
+          </RequireAuth>
         }
       />
       <Route

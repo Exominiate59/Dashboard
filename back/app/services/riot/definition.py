@@ -2,6 +2,7 @@ from app.services.definitions import ServiceDefinition, WidgetDefinition, Widget
 
 SERVICE = ServiceDefinition(
     name="riot",
+    access="manual",
     widgets=[
         WidgetDefinition(
             name="rank",
