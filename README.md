@@ -22,6 +22,30 @@ Services envisagés mais non réalisés : voir [Limites connues](#limites-connue
 - MongoDB 8.
 - Docker Compose.
 
+La comparaison des options envisagées pour chaque couche et la justification de ces choix
+sont dans [docs/technologies.md](docs/technologies.md).
+
+## Proof of concept
+
+Le [PoC](poc/README.md) valide la pile sur un cas réduit : un composant React appelle une
+API FastAPI, qui interroge Open-Meteo. Le widget est configurable et se rafraîchit tout
+seul.
+
+L'API, dans un terminal :
+
+```sh
+cd poc && python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt && uvicorn api:app --port 8001
+```
+
+Le front, dans un autre :
+
+```sh
+cd poc && npm install && npm run dev
+```
+
+Puis ouvrir http://localhost:5174.
+
 ## Installer Docker
 
 ### macOS
@@ -158,6 +182,36 @@ npm run dev
 - `GET /api/auth/me` : renvoie l'utilisateur du token (`Authorization: Bearer <token>`).
 
 Pour protéger une route, ajouter le paramètre `user: CurrentUser` (depuis `app.core.security`).
+Pour la réserver aux administrateurs, utiliser `admin: CurrentAdmin`.
+
+## Administration
+
+Un compte administrateur est créé ou mis à jour **au démarrage du back**, à partir du
+`.env` :
+
+```
+ADMIN_USERNAME=admin
+ADMIN_EMAIL=admin@dashboard.fr
+ADMIN_PASSWORD=unMotDePasseSolide
+```
+
+Laisser `ADMIN_EMAIL` ou `ADMIN_PASSWORD` vide ne crée aucun compte. L'email doit utiliser
+un domaine réel : `.local`, `.test` et `.example` sont refusés par la validation.
+
+Après connexion avec ces identifiants, un lien **Administration** apparaît dans la barre
+latérale et donne accès à `/admin` : liste des comptes, nombre de widgets par compte,
+services liés, passage d'un compte en administrateur, et suppression d'un compte avec ses
+widgets et ses liaisons OAuth.
+
+| Route | Rôle |
+|---|---|
+| `GET /api/admin/users` | liste des comptes |
+| `PATCH /api/admin/users/{id}` | change le rôle (`user` ou `admin`) |
+| `DELETE /api/admin/users/{id}` | supprime le compte et ses données |
+| `GET /api/admin/stats` | nombre de comptes, d'administrateurs et de widgets |
+
+Ces routes répondent **403** à un compte sans le rôle administrateur, et **409** si
+l'administrateur tente de se supprimer ou de se rétrograder lui-même.
 
 ### Connexion avec GitHub ou Google
 
