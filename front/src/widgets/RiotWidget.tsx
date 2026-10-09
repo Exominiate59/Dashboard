@@ -95,7 +95,9 @@ export default function RiotWidget({
   const meta = MODE_META[mode];
 
   const [riotId, setRiotId] = useState(initialConfig.riot_id ?? '');
-  const [region, setRegion] = useState<string>(initialConfig.region || RIOT_REGIONS[0].value);
+  const [region, setRegion] = useState<string>(
+    initialConfig.region || RIOT_REGIONS[0].value,
+  );
   const [count, setCount] = useState(Number(initialConfig.count) || 5);
   const [editing, setEditing] = useState(!initialConfig.riot_id);
   const [error, setError] = useState('');
@@ -188,12 +190,16 @@ export default function RiotWidget({
             <Trophy aria-hidden="true" />
             Classement
           </Badge>
-          <span className="block text-2xl font-semibold">{riotId}</span>
+          <span className="block text-2xl font-semibold [overflow-wrap:anywhere]">
+            {riotId}
+          </span>
           <span className="mt-1 block text-xs text-white/70">
             {RIOT_REGIONS.find((r) => r.value === region)?.label}
           </span>
           <span className="mt-5 flex flex-col gap-3">
-            {rank.length === 0 && <span className="text-sm text-white/70">Non classé.</span>}
+            {rank.length === 0 && (
+              <span className="text-sm text-white/70">Non classé.</span>
+            )}
             {rank.map((entry) => (
               <span
                 key={entry.queue_type}
@@ -222,17 +228,21 @@ export default function RiotWidget({
   if (!editing && mode === 'matches' && matches) {
     return (
       <Card className="w-full gap-0 rounded-[2rem] p-0 shadow-lg ring-0 overflow-visible">
-        <div className={`flex w-full flex-col rounded-[2rem] bg-gradient-to-br from-orange-500 via-rose-700 to-slate-900 p-6 text-white shadow-xl`}>
+        <div
+          className={`flex w-full flex-col rounded-[2rem] bg-gradient-to-br from-orange-500 via-rose-700 to-slate-900 p-6 text-white shadow-xl`}
+        >
           <div className="flex items-start justify-between gap-3">
-            <div>
+            <div className="min-w-0">
               <Badge
                 variant="secondary"
-                className="mb-3 w-fit border-white/20 bg-white/15 text-white"
+                className="mb-3 w-fit max-w-full border-white/20 bg-white/15 text-white"
               >
                 <Swords aria-hidden="true" />
                 Derniers matchs · {matches.length}
               </Badge>
-              <span className="block text-2xl font-semibold">{riotId}</span>
+              <span className="block text-2xl font-semibold [overflow-wrap:anywhere]">
+                {riotId}
+              </span>
               <span className="mt-1 block text-xs text-white/70">
                 {RIOT_REGIONS.find((r) => r.value === region)?.label}
               </span>
@@ -260,14 +270,14 @@ export default function RiotWidget({
                 <li key={match.match_id}>
                   <button
                     type="button"
-                    onClick={() =>
-                      setExpandedMatchId(isExpanded ? null : match.match_id)
-                    }
+                    onClick={() => setExpandedMatchId(isExpanded ? null : match.match_id)}
                     aria-expanded={isExpanded}
                     className="flex w-full items-center justify-between gap-3 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   >
-                    <span>
-                      <span className="block text-sm font-medium">{match.champion}</span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium">
+                        {match.champion}
+                      </span>
                       <span className="block text-xs text-white/70">
                         {match.kills}/{match.deaths}/{match.assists}
                       </span>
@@ -275,7 +285,11 @@ export default function RiotWidget({
                     <span className="flex shrink-0 items-center gap-2">
                       <Badge
                         variant={match.win ? 'default' : 'destructive'}
-                        className={match.win ? 'bg-emerald-500 text-white' : ''}
+                        className={
+                          match.win
+                            ? 'bg-emerald-700 text-white'
+                            : 'bg-black/40 text-white'
+                        }
                       >
                         {match.win ? 'Victoire' : 'Défaite'}
                       </Badge>
@@ -387,7 +401,9 @@ export default function RiotWidget({
             <Star aria-hidden="true" />
             Top champions
           </Badge>
-          <span className="text-2xl font-semibold">{riotId}</span>
+          <span className="text-2xl font-semibold [overflow-wrap:anywhere]">
+            {riotId}
+          </span>
           {mastery.length === 0 && (
             <span className="mt-4 text-sm text-white/70">Aucune donnée de maîtrise.</span>
           )}
@@ -398,7 +414,9 @@ export default function RiotWidget({
                 className="flex items-center justify-between gap-3 py-3"
               >
                 <span>
-                  <span className="block text-sm font-medium">{champion.champion_name}</span>
+                  <span className="block text-sm font-medium">
+                    {champion.champion_name}
+                  </span>
                   <span className="block text-xs text-white/70">
                     Niveau {champion.champion_level}
                   </span>
